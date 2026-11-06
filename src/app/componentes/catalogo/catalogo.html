@@ -1,0 +1,153 @@
+<main class="contenedor">
+
+    @if (mensajeError) {
+    <div class="alert alert-{{ tipoAlerta }} mb-3">{{ mensajeError }}</div>
+    }
+
+    <!-- ===== DATOS DE LA INSTANCIA ===== -->
+    <section class="panel">
+        <div class="fila">
+            <label for="tipo">Instancia:</label>
+            <select id="tipo" class="campo campo-tipo" (change)="cambiarTipo($any($event.target).value)">
+                <option value="Interno">Interno</option>
+                <option value="Externo">Externo</option>
+            </select>
+        </div>
+
+        <div class="fila">
+            <label for="instancia">Elige la instancia:</label>
+            <select id="instancia" class="campo" (change)="seleccionarInstancia($any($event.target).value)">
+                @for (i of instanciasFiltradas; track i.id) {
+                <option [value]="i.nombre" [selected]="i.nombre === instancia?.nombre">{{ i.nombre || i.id }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="fila">
+            <label for="rfc">RFC:</label>
+            <input id="rfc" class="campo" type="text" readonly [value]="instancia?.id ?? ''" />
+        </div>
+
+        <div class="fila">
+            <label for="responsable">Responsable:</label>
+            <input id="responsable" class="campo" type="text" readonly [value]="instancia?.responsable ?? ''" />
+        </div>
+
+        <div class="fila">
+            <label for="domicilio">Domicilio:</label>
+            <input id="domicilio" class="campo" type="text" readonly [value]="instancia?.domicilio ?? ''" />
+        </div>
+
+        <div class="fila">
+            <label for="telefono">Teléfono:</label>
+            <input id="telefono" class="campo" type="text" readonly [value]="instancia?.telefono ?? ''" />
+        </div>
+
+        <div class="fila">
+            <label for="correo">Correo:</label>
+            <input id="correo" class="campo" type="text" readonly [value]="instancia?.correo ?? ''" />
+        </div>
+    </section>
+
+    <!-- ===== PROGRAMAS ===== -->
+    <section class="panel">
+        <div class="fila-programas">
+            <label>Programas de esta instancia:</label>
+            <span class="contador">{{ programasFiltrados.length }}</span>
+            @if (programasFiltrados.length) {
+            <span class="pista">Selecciona uno para más información</span>
+            }
+        </div>
+
+        <div class="programas">
+            @for (p of programasFiltrados; track p.clave; let idx = $index) {
+            <article class="tarjeta" [class.activa]="idx === programaActivo" (click)="programaActivo = idx" tabindex="0"
+                (keydown.enter)="programaActivo = idx">
+                <div class="dato dato-clave">{{ p.clave }}</div>
+                <div class="dato dato-nombre">{{ p.nombre }}</div>
+                <div class="dato">{{ p.responsable.nombre || p.responsable }}</div>
+                <div class="dato">{{ p.fecha_inicio }}</div>
+                <div class="dato">{{ p.fecha_termino }}</div>
+            </article>
+            }
+        </div>
+    </section>
+
+    <!-- ===== DETALLE DEL PROGRAMA SELECCIONADO (TABLA) ===== -->
+    @if (programasFiltrados.length > 0 && programasFiltrados[programaActivo]) {
+    @let programa = programasFiltrados[programaActivo];
+    <section class="panel">
+        <h2 class="titulo-detalle">Información del programa:</h2>
+        
+        <table class="tabla-detalle">
+            <tbody>
+                <tr>
+                    <th>Clave</th>
+                    <td>{{ programa.clave }}</td>
+                </tr>
+                <tr>
+                    <th>Tipo de programa</th>
+                    <td>{{ tipoSeleccionado }}</td>
+                </tr>
+                <tr>
+                    <th>Instancia</th>
+                    <td>{{ programa.instancia || instancia?.nombre }}</td>
+                </tr>
+                <tr>
+                    <th>Nombre del programa</th>
+                    <td>{{ programa.nombre }}</td>
+                </tr>
+                <tr>
+                    <th>Área</th>
+                    <td>{{ programa.area || 'Departamento de Ingeniería Química y Bioquímica' }}</td>
+                </tr>
+                <tr>
+                    <th>Carrera</th>
+                    <td>{{ programa.carrera || 'ING. AGRONOMÍA' }}</td>
+                </tr>
+                <tr>
+                    <th>Responsable del programa</th>
+                    <td>{{ programa.responsable?.nombre || programa.responsable }}</td>
+                </tr>
+                <tr>
+                    <th>Correo del responsable</th>
+                    <td>{{ programa.responsable?.correo || programa.correo_responsable }}</td>
+                </tr>
+                <tr>
+                    <th>Teléfono de contacto</th>
+                    <td>{{ programa.responsable?.telefono_contacto || programa.telefono }}</td>
+                </tr>
+                <tr>
+                    <th>Teléfono de oficina</th>
+                    <td>{{ programa.responsable?.telefono_oficina }}</td>
+                </tr>
+                <tr>
+                    <th>Compensación económica</th>
+                    <td>{{ programa.compensacion || 'NO' }}</td>
+                </tr>
+                <tr>
+                    <th>Beneficiarios directos</th>
+                    <td>{{ programa.beneficiarios_directos }}</td>
+                </tr>
+                <tr>
+                    <th>Beneficiarios indirectos</th>
+                    <td>{{ programa.beneficiarios_indirectos }}</td>
+                </tr>
+                <tr>
+                    <th>Fecha de solicitud</th>
+                    <td>{{ programa.fecha_solicitud }}</td>
+                </tr>
+                <tr>
+                    <th>Fecha de inicio</th>
+                    <td>{{ programa.fecha_inicio }}</td>
+                </tr>
+                <tr>
+                    <th>Fecha de término</th>
+                    <td>{{ programa.fecha_termino }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    }
+
+</main>

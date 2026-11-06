@@ -1,0 +1,237 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:host {
+  --azul-tecnm: #002d72;
+  --azul-campo: #4a6fb5;
+  --azul-activo: #4a76c0;
+  --gris-fondo: #f4f4f5;
+  --gris-texto: #111827;
+
+  /* Tarjetas de programa */
+  --card-activa-bg: #aeb5d1;
+  --card-activa-txt: #3b4876;
+  --card-bg: #d9dcf0;
+  --card-hover-bg: #ced3ec;
+  --card-txt: #8590b3;
+  --gap: 38px;
+
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  color: var(--gris-texto);
+  background: var(--gris-fondo);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip; /* evita barra horizontal por el 100vw del encabezado */
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  /* Ocupa todo el ancho de la ventana aunque el padre tenga márgenes o padding */
+  box-sizing: border-box;
+  width: 100vw;
+  margin: 0 0 0 calc(50% - 50vw);
+  background: var(--azul-tecnm);
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 6rem);
+  padding: 1.5rem 1rem;
+}
+.encabezado h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+  font-weight: 700;
+  text-align: center;
+}
+.logo { height: clamp(48px, 6vw, 88px); width: auto; object-fit: contain; }
+
+/* ---------- Contenedor y paneles ---------- */
+.contenedor {
+  width: min(89%, 1600px);
+  margin: 1.5rem auto 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #e6e8ec;
+  border-radius: 28px;
+  padding: 1.2rem 2.3rem 1.3rem;
+}
+
+/* ---------- Formulario ---------- */
+.fila {
+  display: grid;
+  grid-template-columns: 211px minmax(0, 880px);
+  align-items: center;
+  margin-bottom: .55rem;
+  font-size: 1.15rem;
+}
+.fila:last-child { margin-bottom: 0; }
+
+.campo {
+  width: 100%;
+  height: 42px;
+  padding: 0 .9rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--gris-texto);
+  background-color: #fff;
+  border: 1px solid var(--azul-campo);
+  border-radius: 7px;
+  outline: none;
+}
+.campo:focus-visible {
+  box-shadow: 0 0 0 3px rgba(74, 118, 192, .25);
+}
+.campo[readonly] { cursor: default; }
+
+select.campo {
+  appearance: none;
+  padding-right: 3rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='22'><path d='M1 1h26L14 21z' fill='%23c3cad6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right .8rem center;
+}
+
+.campo-tipo {
+  width: 275px;
+  border-width: 2px;
+  color: var(--azul-activo);
+  text-align: center;
+  text-align-last: center;
+  font-size: 1.15rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='22'><path d='M1 1h26L14 21z' fill='%234a6fb5'/></svg>");
+}
+
+/* ---------- Programas ---------- */
+.fila-programas {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.1rem;
+  font-size: 1.15rem;
+}
+.contador {
+  min-width: 92px;
+  height: 34px;
+  padding: 0 .7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .95rem;
+  border: 1px solid #d5dbe6;
+  border-radius: 9px;
+}
+.pista {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -30%);
+  font-size: 1.15rem;
+  color: #c3c8d4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 3 tarjetas visibles; si hay más, se desplazan en horizontal */
+.programas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
+  gap: var(--gap);
+  overflow-x: auto;
+  padding: 0 6.5% 1.1rem;
+  scrollbar-width: thin;
+  scrollbar-color: #9096a8 #e6e7ea;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: 1.1rem 1.7rem 1.6rem;
+  background: var(--card-bg);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.tarjeta:hover { background: var(--card-hover-bg); }
+
+.tarjeta .dato {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: .2rem .6rem;
+  font-size: 1.05rem;
+  text-align: center;
+  color: var(--card-txt);
+  background: #fff;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.tarjeta .dato-nombre { min-height: 96px; }
+
+/* Tarjeta seleccionada: fondo más oscuro y texto más fuerte */
+.tarjeta.activa,
+.tarjeta.activa:hover { background: var(--card-activa-bg); }
+.tarjeta.activa .dato { color: var(--card-activa-txt); }
+
+.tarjeta:focus-visible {
+  outline: 3px solid rgba(74, 118, 192, .5);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  :host { --gap: 24px; }
+  .programas { grid-auto-columns: calc((100% - var(--gap)) / 2); padding-inline: 2%; }
+  .pista { position: static; transform: none; margin-left: auto; }
+}
+@media (max-width: 700px) {
+  .panel { padding: 1rem 1.1rem; border-radius: 20px; }
+  .fila { grid-template-columns: 1fr; gap: .25rem; }
+  .campo-tipo { width: 100%; }
+  .programas { grid-auto-columns: 100%; padding-inline: 0; }
+  .fila-programas { flex-wrap: wrap; }
+  .pista { margin-left: 0; width: 100%; }
+}
+
+/* ---------- Tabla de Detalle del Programa ---------- */
+.titulo-detalle {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+  color: var(--gris-texto);
+}
+
+.tabla-detalle {
+  width: 100%;
+  max-width: 600px; /* Ajusta el ancho deseado */
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tabla-detalle th,
+.tabla-detalle td {
+  border: 1.5px solid #000;
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+}
+
+.tabla-detalle th {
+  background-color: #dbe7f6; /* Color de fondo azul claro de los encabezados */
+  font-weight: 400;
+  width: 45%;
+}
+
+.tabla-detalle td {
+  background-color: #fff;
+  font-weight: 400;
+}
