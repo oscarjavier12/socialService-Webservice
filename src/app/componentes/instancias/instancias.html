@@ -1,0 +1,46 @@
+<div class="contenedor">
+    <h1 class="titulo">{{ titulo() }}</h1>
+
+    <button class="btn-agregar" type="button" (click)="agregar()">Agregar nuevo</button>
+
+    <div class="tabla-wrapper">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>RFC</th>
+                    <th>Nombre de la instancia</th>
+                    <th>Responsable de la instancia</th>
+                    <th>Domicilio</th>
+                    <th>Teléfono</th>
+                    <th>Correo electrónico</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let i of instanciasActuales()">
+                    <td>{{ i.rfc }}</td>
+                    <td>{{ i.nombre }}</td>
+                    <td>{{ i.responsable }}</td>
+                    <td>{{ i.domicilio }}</td>
+                    <td>{{ i.telefono }}</td>
+                    <td>{{ i.correo }}</td>
+                    <td class="acciones">
+                        <button class="icono editar" type="button" title="Editar" (click)="editar(i)">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6" />
+                                <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="currentColor" />
+                            </svg>
+                        </button>
+                        <button class="icono eliminar" type="button" title="Eliminar" (click)="eliminar(i)">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                                <path
+                                    d="M9 3h6l1 1h4v2H4V4h4l1-1zM5 8h14l-1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8zm4 2v9h2v-9H9zm4 0v9h2v-9h-2z" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

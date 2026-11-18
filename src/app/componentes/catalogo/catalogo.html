@@ -1,3 +1,4 @@
+
 <main class="contenedor">
 
     @if (mensajeError) {
@@ -51,34 +52,58 @@
 
     <!-- ===== PROGRAMAS ===== -->
     <section class="panel">
+
         <div class="fila-programas">
-            <label>Programas de esta instancia:</label>
-            <span class="contador">{{ programasFiltrados.length }}</span>
-            @if (programasFiltrados.length) {
-            <span class="pista">Selecciona uno para más información</span>
-            }
+            <div class="grupo">
+                <label>Programas de esta instancia:</label>
+                <span class="contador">{{ programasMuestra.length }}</span>
+            </div>
+
+            <div class="grupo">
+                <label for="actividad">Tipo de actividad:</label>
+                <select id="actividad" class="campo campo-actividad"
+                    (change)="seleccionarActividad($any($event.target).value)">
+                    @for (i of tiposDisponibles; track i) {
+                    <option [value]="i">{{ i }}</option>
+                    }
+                </select>
+            </div>
         </div>
 
+        @if (programasMuestra.length) {
+        <p class="pista">Selecciona uno para más información</p>
+        }
+
         <div class="programas">
-            @for (p of programasFiltrados; track p.clave; let idx = $index) {
+            @for (p of programasMuestra; track p.clave; let idx = $index) {
             <article class="tarjeta" [class.activa]="idx === programaActivo" (click)="programaActivo = idx" tabindex="0"
                 (keydown.enter)="programaActivo = idx">
+
+                <span class="etiqueta">Clave:</span>
                 <div class="dato dato-clave">{{ p.clave }}</div>
+
+                <span class="etiqueta">Nombre del programa:</span>
                 <div class="dato dato-nombre">{{ p.nombre }}</div>
+
+                <span class="etiqueta">Responsable del programa:</span>
                 <div class="dato">{{ p.responsable.nombre || p.responsable }}</div>
+
+                <span class="etiqueta">Inicio del programa:</span>
                 <div class="dato">{{ p.fecha_inicio }}</div>
-                <div class="dato">{{ p.fecha_termino }}</div>
+
+                <span class="etiqueta">Término del programa:</span>
+                <div class="dato">{{ p.fecha_termino || 'Indefinido' }}</div>
             </article>
             }
         </div>
     </section>
 
     <!-- ===== DETALLE DEL PROGRAMA SELECCIONADO (TABLA) ===== -->
-    @if (programasFiltrados.length > 0 && programasFiltrados[programaActivo]) {
-    @let programa = programasFiltrados[programaActivo];
+    @if (programasMuestra.length > 0 && programasMuestra[programaActivo]) {
+    @let programa = programasMuestra[programaActivo];
     <section class="panel">
         <h2 class="titulo-detalle">Información del programa:</h2>
-        
+
         <table class="tabla-detalle">
             <tbody>
                 <tr>
@@ -124,6 +149,7 @@
                 <tr>
                     <th>Compensación económica</th>
                     <td>{{ programa.compensacion || 'NO' }}</td>
+
                 </tr>
                 <tr>
                     <th>Beneficiarios directos</th>
@@ -143,7 +169,7 @@
                 </tr>
                 <tr>
                     <th>Fecha de término</th>
-                    <td>{{ programa.fecha_termino }}</td>
+                    <td>{{ programa.fecha_termino || 'Indefinido' }}</td>
                 </tr>
             </tbody>
         </table>

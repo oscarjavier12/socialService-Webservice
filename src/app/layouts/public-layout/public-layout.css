@@ -1,0 +1,38 @@
+/* You can add global styles to this file, and also import other style files */
+/* ---------- Encabezado ---------- */
+.encabezado {
+  /* Ocupa todo el ancho de la ventana aunque el padre tenga márgenes o padding */
+  box-sizing: border-box;
+  width: 100vw;
+  margin: 0 0 0 calc(50% - 50vw);
+  background: #002d72; /* Variable --azul-tecnm */
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 6rem);
+  padding: 1.5rem 1rem;
+}
+
+.encabezado h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.logo { 
+  height: clamp(48px, 6vw, 88px); 
+  width: auto; 
+  object-fit: contain; 
+}
+/* Elimina los márgenes y rellenos predeterminados del navegador */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}

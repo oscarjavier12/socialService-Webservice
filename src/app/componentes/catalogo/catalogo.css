@@ -8,12 +8,12 @@
   --gris-texto: #111827;
 
   /* Tarjetas de programa */
-  --card-activa-bg: #aeb5d1;
   --card-activa-txt: #3b4876;
-  --card-bg: #d9dcf0;
-  --card-hover-bg: #ced3ec;
-  --card-txt: #8590b3;
-  --gap: 38px;
+  --gap: 24px;
+  --card-activa-bg: #7a82a8;
+  --card-bg: #a9b0d5;
+  --card-hover-bg: #9ea6cf;
+  --card-txt: #3f4350;
 
   display: block;
   font-family: 'Poppins', sans-serif;
@@ -21,7 +21,8 @@
   background: var(--gris-fondo);
   min-height: 100vh;
   margin: 0;
-  overflow-x: clip; /* evita barra horizontal por el 100vw del encabezado */
+  overflow-x: clip;
+  /* evita barra horizontal por el 100vw del encabezado */
 }
 
 /* ---------- Encabezado ---------- */
@@ -38,6 +39,7 @@
   gap: clamp(1rem, 5vw, 6rem);
   padding: 1.5rem 1rem;
 }
+
 .encabezado h1 {
   margin: 0;
   color: #fff;
@@ -45,21 +47,27 @@
   font-weight: 700;
   text-align: center;
 }
-.logo { height: clamp(48px, 6vw, 88px); width: auto; object-fit: contain; }
+
+.logo {
+  height: clamp(48px, 6vw, 88px);
+  width: auto;
+  object-fit: contain;
+}
 
 /* ---------- Contenedor y paneles ---------- */
 .contenedor {
-  width: min(89%, 1600px);
+  width: min(95%, 1800px);
   margin: 1.5rem auto 2rem;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
 }
+
 .panel {
   background: #fff;
   border: 1px solid #e6e8ec;
   border-radius: 28px;
-  padding: 1.2rem 2.3rem 1.3rem;
+  padding: 1.2rem 2.5rem 1.3rem;
 }
 
 /* ---------- Formulario ---------- */
@@ -70,7 +78,10 @@
   margin-bottom: .55rem;
   font-size: 1.15rem;
 }
-.fila:last-child { margin-bottom: 0; }
+
+.fila:last-child {
+  margin-bottom: 0;
+}
 
 .campo {
   width: 100%;
@@ -84,10 +95,14 @@
   border-radius: 7px;
   outline: none;
 }
+
 .campo:focus-visible {
   box-shadow: 0 0 0 3px rgba(74, 118, 192, .25);
 }
-.campo[readonly] { cursor: default; }
+
+.campo[readonly] {
+  cursor: default;
+}
 
 select.campo {
   appearance: none;
@@ -107,15 +122,36 @@ select.campo {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='22'><path d='M1 1h26L14 21z' fill='%234a6fb5'/></svg>");
 }
 
+select.campo.campo-actividad {
+  width: 340px;
+  height: 34px;
+  padding: 0 2.4rem 0 .8rem;
+  border-width: 1.5px;
+  border-radius: 10px;
+  color: var(--azul-activo);
+  text-align: center;
+  text-align-last: center;
+  font-size: .95rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='16'><path d='M1 1h18L10 15z' fill='%234a6fb5'/></svg>");
+  background-position: right .7rem center;
+}
+
 /* ---------- Programas ---------- */
 .fila-programas {
-  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem clamp(2rem, 6vw, 5.5rem);
+  margin-bottom: .6rem;
+  font-size: 1.15rem;
+}
+
+.grupo {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  margin-bottom: 1.1rem;
-  font-size: 1.15rem;
 }
+
 .contador {
   min-width: 92px;
   height: 34px;
@@ -127,15 +163,12 @@ select.campo {
   border: 1px solid #d5dbe6;
   border-radius: 9px;
 }
+
 .pista {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -30%);
+  margin: 0 0 1.5rem;
+  text-align: center;
   font-size: 1.15rem;
   color: #c3c8d4;
-  white-space: nowrap;
-  pointer-events: none;
 }
 
 /* 3 tarjetas visibles; si hay más, se desplazan en horizontal */
@@ -145,7 +178,8 @@ select.campo {
   grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
   gap: var(--gap);
   overflow-x: auto;
-  padding: 0 6.5% 1.1rem;
+  padding: 0 2% 1.1rem;
+  /* antes 6.5% */
   scrollbar-width: thin;
   scrollbar-color: #9096a8 #e6e7ea;
 }
@@ -153,21 +187,35 @@ select.campo {
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: .6rem;
-  padding: 1.1rem 1.7rem 1.6rem;
+  gap: .35rem;
+  padding: .9rem 1.6rem 1.6rem;
   background: var(--card-bg);
   border-radius: 20px;
   cursor: pointer;
   transition: background-color .15s ease;
 }
-.tarjeta:hover { background: var(--card-hover-bg); }
 
+.tarjeta:hover {
+  background: var(--card-hover-bg);
+}
+
+/* Etiqueta blanca sobre cada dato */
+.tarjeta .etiqueta {
+  text-align: center;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Caja blanca con el valor */
 .tarjeta .dato {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 40px;
   padding: .2rem .6rem;
+  margin-bottom: .35rem;
   font-size: 1.05rem;
   text-align: center;
   color: var(--card-txt);
@@ -175,12 +223,26 @@ select.campo {
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
-.tarjeta .dato-nombre { min-height: 96px; }
 
-/* Tarjeta seleccionada: fondo más oscuro y texto más fuerte */
+/* La clave es más angosta y centrada, como en el boceto */
+.tarjeta .dato-clave {
+  width: 75%;
+  align-self: center;
+}
+
+/* El nombre es texto largo: justificado y alineado a la izquierda */
+.tarjeta .dato-nombre {
+  min-height: 124px;
+  justify-content: flex-start;
+  text-align: justify;
+  line-height: 1.3;
+}
+
+/* Tarjeta seleccionada */
 .tarjeta.activa,
-.tarjeta.activa:hover { background: var(--card-activa-bg); }
-.tarjeta.activa .dato { color: var(--card-activa-txt); }
+.tarjeta.activa:hover {
+  background: var(--card-activa-bg);
+}
 
 .tarjeta:focus-visible {
   outline: 3px solid rgba(74, 118, 192, .5);
@@ -188,18 +250,44 @@ select.campo {
 }
 
 /* ---------- Responsive ---------- */
+
 @media (max-width: 1100px) {
-  :host { --gap: 24px; }
-  .programas { grid-auto-columns: calc((100% - var(--gap)) / 2); padding-inline: 2%; }
-  .pista { position: static; transform: none; margin-left: auto; }
+  :host {
+    --gap: 24px;
+  }
+
+  .programas {
+    grid-auto-columns: calc((100% - var(--gap)) / 2);
+    padding-inline: 2%;
+  }
 }
+
 @media (max-width: 700px) {
-  .panel { padding: 1rem 1.1rem; border-radius: 20px; }
-  .fila { grid-template-columns: 1fr; gap: .25rem; }
-  .campo-tipo { width: 100%; }
-  .programas { grid-auto-columns: 100%; padding-inline: 0; }
-  .fila-programas { flex-wrap: wrap; }
-  .pista { margin-left: 0; width: 100%; }
+  .panel {
+    padding: 1rem 1.1rem;
+    border-radius: 20px;
+  }
+
+  .fila {
+    grid-template-columns: 1fr;
+    gap: .25rem;
+  }
+
+  .campo-tipo,
+  select.campo.campo-actividad {
+    width: 100%;
+  }
+
+  .grupo {
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    width: 100%;
+  }
+
+  .programas {
+    grid-auto-columns: 100%;
+    padding-inline: 0;
+  }
 }
 
 /* ---------- Tabla de Detalle del Programa ---------- */
@@ -213,7 +301,8 @@ select.campo {
 
 .tabla-detalle {
   width: 100%;
-  max-width: 600px; /* Ajusta el ancho deseado */
+  max-width: 600px;
+  /* Ajusta el ancho deseado */
   border-collapse: collapse;
   font-size: 0.95rem;
 }
@@ -226,7 +315,8 @@ select.campo {
 }
 
 .tabla-detalle th {
-  background-color: #dbe7f6; /* Color de fondo azul claro de los encabezados */
+  background-color: #dbe7f6;
+  /* Color de fondo azul claro de los encabezados */
   font-weight: 400;
   width: 45%;
 }
