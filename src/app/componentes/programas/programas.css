@@ -1,0 +1,187 @@
+:host {
+    display: block;
+}
+
+.contenedor {
+    background: #fff;
+    border-radius: 28px;
+    border: 1px solid #ececec;
+    padding: 14px 40px 30px;
+}
+
+.titulo {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    color: #0b2d6b;
+    text-align: center;
+    margin: 0 0 8px;
+}
+
+.btn-agregar {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #3fa34d;
+    background: #fff;
+    border: 2px solid #3fa34d;
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-agregar:hover {
+    background: #3fa34d;
+    color: #fff;
+}
+
+/* ---------- TABLA ---------- */
+.tabla-wrapper {
+    overflow-x: auto;
+}
+
+.tabla {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    border: 2px solid #000;
+}
+
+.tabla th,
+.tabla td {
+    border: 2px solid #000;
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: #111;
+}
+
+.tabla th {
+    background: #cfe2f3;
+    font-weight: 700;
+    height: 38px;
+}
+
+.tabla td {
+    height: 42px;
+}
+
+/* Fila marcada para eliminar */
+.fila-eliminar td {
+    background: #dc2626;
+}
+
+.vacio {
+    padding: 24px;
+    color: #666;
+}
+
+.acciones {
+    white-space: nowrap;
+}
+
+.icono {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: transform 0.15s;
+}
+
+.icono:hover {
+    transform: scale(1.15);
+}
+
+.editar {
+    color: #e8890c;
+}
+
+.eliminar {
+    color: #d62828;
+}
+
+.pdf {
+    color: #d62828;
+}
+
+/* ---------- MODAL ---------- */
+.modal-fondo {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    padding: 28px 40px 30px;
+    width: min(92vw, 420px);
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.modal-icono {
+    display: block;
+    margin: 0 auto 12px;
+}
+
+.modal-texto {
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    color: #111;
+    margin: 0 0 20px;
+}
+
+.modal-botones {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+}
+
+.btn-si,
+.btn-no {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-si {
+    color: #3fa34d;
+    border: 2px solid #3fa34d;
+}
+
+.btn-si:hover {
+    background: #3fa34d;
+    color: #fff;
+}
+
+.btn-no {
+    color: #d62828;
+    border: 2px solid #d62828;
+}
+
+.btn-no:hover {
+    background: #d62828;
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    .contenedor {
+        padding: 12px;
+    }
+}

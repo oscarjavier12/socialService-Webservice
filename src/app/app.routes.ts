@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import { Catalogo } from './componentes/catalogo/catalogo';
 import { PublicLayout } from './layouts/public-layout/public-layout';
 import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
-import { Programas as ProgramasComponent } from './componentes/programas/programas';
-import { Instancias as InstanciasComponent } from './componentes/instancias/instancias';
+import { Programas } from './componentes/programas/programas';
+import { Instancias  } from './componentes/instancias/instancias';
 
 
 export const routes: Routes = [
@@ -20,8 +20,9 @@ export const routes: Routes = [
         path: '',
         component: DashboardLayout,
         children: [
-            { path: 'programas', component: ProgramasComponent },
-            { path: 'instancias', component: InstanciasComponent },
-        ]
-    }
+            { path: '', redirectTo: 'programas', pathMatch: 'full' },
+            { path: 'programas', component: Programas },
+            { path: 'instancias', component: Instancias },
+        ],
+    },
 ];

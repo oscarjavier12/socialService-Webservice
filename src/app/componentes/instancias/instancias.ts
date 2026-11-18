@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DatabaseService } from '../../servicios/conexiones';
@@ -26,17 +26,12 @@ export class Instancias implements OnInit {
   constructor(
     private dbService: DatabaseService,
     private route: ActivatedRoute
-  ) {
-    this.route.queryParams.subscribe((params) => {
-      const tipo = params['tipo'] || 'Interno';
-      this.tipoActual.set(tipo);
-    });
-    effect(() => {
-      const tipo = this.tipoActual();
-    });
-  }
+  ) { }
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      this.tipoActual.set(params['tipo'] || 'Interno');
+    });
     this.obtenerDatos();
   }
 
@@ -47,15 +42,13 @@ export class Instancias implements OnInit {
 
   private cargar(obs: any, asignar: (res: any[]) => void): void {
     obs.subscribe({
-      next: (res: any) => {
-        asignar(res);
-      },
+      next: (res: any) => asignar(res),
       error: (err: any) => console.error('Error al cargar instancias:', err),
     });
   }
 
   agregar(): void {
-    console.log('Agregar', this.tipoActual());
+    console.log('Agregar instancia', this.tipoActual());
   }
 
   editar(instancia: any): void {
@@ -65,6 +58,7 @@ export class Instancias implements OnInit {
   eliminar(instancia: any): void {
     if (confirm('¿Seguro que deseas eliminar esta instancia?')) {
       console.log('Eliminar', instancia);
+      // Aquí llamarías a tu servicio y luego this.obtenerDatos();
     }
   }
 }

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Component, OnInit, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -8,29 +9,36 @@ import { Router, RouterOutlet } from '@angular/router';
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
 })
-export class DashboardLayout {
-  // Variables para almacenar las selecciones actuales
-  public seccionSeleccionada: string = 'programas'; // 'programas' o 'instancias'
-  public tipoSeleccionado: string = 'Interno';       // 'Interno' o 'Externo'
+export class DashboardLayout implements OnInit {
+  seccionSeleccionada = signal<string>('programas');
+  tipoSeleccionado = signal<string>('Interno');
 
   constructor(private router: Router) { }
 
-  // Se ejecuta cuando cambia el selector de Programa / Instancia
-  public cambiarSeccion(valor: string) {
-    this.seccionSeleccionada = valor; // 'programas' o 'instancias'
-    this.navegar();
+  ngOnInit(): void {
+    this.sincronizar();
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd))
+      .subscribe(() => this.sincronizar());
   }
 
-  // Se ejecuta cuando cambia el selector de Interno / Externo
-  public cambiarTipo(valor: string) {
-    this.tipoSeleccionado = valor; // 'Interno' o 'Externo'
-    this.navegar();
+  // Lee sección y tipo desde la URL actual
+  private sincronizar(): void {
+    const tree = this.router.parseUrl(this.router.url);
+    const segmentos = tree.root.children['primary']?.segments ?? [];
+    const seccion = segmentos[segmentos.length - 1]?.path;
+
+    if (seccion === 'instancias' || seccion === 'programas') {
+      this.seccionSeleccionada.set(seccion);
+    }
+    this.tipoSeleccionado.set(tree.queryParams['tipo'] === 'Externo' ? 'Externo' : 'Interno');
   }
 
-  // Método que realiza la navegación y manda el parámetro por URL
-  private navegar() {
-    this.router.navigate([`/${this.seccionSeleccionada}`], {
-      queryParams: { tipo: this.tipoSeleccionado }
-    });
+  cambiarSeccion(valor: string): void {
+    this.router.navigate(['/', valor], { queryParams: { tipo: this.tipoSeleccionado() } });
+  }
+
+  cambiarTipo(valor: string): void {
+    this.router.navigate(['/', this.seccionSeleccionada()], { queryParams: { tipo: valor } });
   }
 }
