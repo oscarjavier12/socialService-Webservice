@@ -1,10 +1,8 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CommonModule } from '@angular/common';
 import { DatabaseService } from '../../servicios/conexiones';
 
 @Component({
-  imports: [CommonModule],
   standalone: true,
   selector: 'app-instancias',
   styleUrl: './instancias.css',
@@ -14,6 +12,9 @@ export class Instancias implements OnInit {
   instanciasInternas = signal<any[]>([]);
   instanciasExternas = signal<any[]>([]);
   tipoActual = signal<string>('Interno');
+
+  // Instancia seleccionada para eliminar (null = modal cerrado)
+  instanciaAEliminar = signal<any | null>(null);
 
   instanciasActuales = computed(() =>
     this.tipoActual() === 'Externo' ? this.instanciasExternas() : this.instanciasInternas()
@@ -31,6 +32,7 @@ export class Instancias implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       this.tipoActual.set(params['tipo'] || 'Interno');
+      this.instanciaAEliminar.set(null); // cierra el modal al cambiar de tipo
     });
     this.obtenerDatos();
   }
@@ -55,10 +57,20 @@ export class Instancias implements OnInit {
     console.log('Editar', instancia);
   }
 
+  // --- Eliminar con modal ---
   eliminar(instancia: any): void {
-    if (confirm('¿Seguro que deseas eliminar esta instancia?')) {
-      console.log('Eliminar', instancia);
-      // Aquí llamarías a tu servicio y luego this.obtenerDatos();
-    }
+    this.instanciaAEliminar.set(instancia);
+  }
+
+  cancelarEliminar(): void {
+    this.instanciaAEliminar.set(null);
+  }
+
+  confirmarEliminar(): void {
+    const instancia = this.instanciaAEliminar();
+    if (!instancia) return;
+    console.log('Eliminar', instancia);
+    // Aquí llamarías a tu servicio y, al terminar, this.obtenerDatos();
+    this.instanciaAEliminar.set(null);
   }
 }

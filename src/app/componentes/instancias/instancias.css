@@ -118,14 +118,104 @@
 
 .tabla th,
 .tabla td {
-  padding: 8px 10px;
-  font-size: 12px;
+  border: 2px solid #000;
+  text-align: center;
+  vertical-align: middle;
+  padding: 10px 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  color: #111;
 }
 
 .tabla th {
-  height: 38px;
+  background: #cfe2f3;
+  font-weight: 700;
+  height: 44px;
 }
 
 .tabla td {
-  height: 42px;
+  height: 48px;
+}
+
+
+/* Fila marcada para eliminar */
+.fila-eliminar td {
+  background: #dc2626;
+}
+
+/* Mensaje cuando no hay datos */
+.vacio {
+  padding: 24px;
+  color: #666;
+}
+
+/* ---------- MODAL ---------- */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 24px;
+  padding: 28px 40px 30px;
+  width: min(92vw, 420px);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.modal-icono {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.modal-texto {
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  color: #111;
+  margin: 0 0 20px;
+}
+
+.modal-botones {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.btn-si,
+.btn-no {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-si {
+  color: #3fa34d;
+  border: 2px solid #3fa34d;
+}
+
+.btn-si:hover {
+  background: #3fa34d;
+  color: #fff;
+}
+
+.btn-no {
+  color: #d62828;
+  border: 2px solid #d62828;
+}
+
+.btn-no:hover {
+  background: #d62828;
+  color: #fff;
 }
