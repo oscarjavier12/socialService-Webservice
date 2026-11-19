@@ -38,8 +38,8 @@ export class Instancias implements OnInit {
   }
 
   obtenerDatos(): void {
-    this.cargar(this.dbService.getIntanciasInternas(), (r) => this.instanciasInternas.set(r));
-    this.cargar(this.dbService.getIntanciasExternas(), (r) => this.instanciasExternas.set(r));
+    this.cargar(this.dbService.getInstancias('internas'), (r) => this.instanciasInternas.set(r));
+    this.cargar(this.dbService.getInstancias('externas'), (r) => this.instanciasExternas.set(r));
   }
 
   private cargar(obs: any, asignar: (res: any[]) => void): void {

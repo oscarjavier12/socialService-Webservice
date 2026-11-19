@@ -36,10 +36,10 @@ export class Catalogo implements OnInit {
   }
 
   obtenerDatos() {
-    this.cargar(this.dbService.getIntanciasInternas(), (r) => (this.instanciasInternas = r));
-    this.cargar(this.dbService.getIntanciasExternas(), (r) => (this.instanciasExternas = r));
-    this.cargar(this.dbService.getProgramasInternas(), (r) => (this.programasInternas = r));
-    this.cargar(this.dbService.getProgramasExternas(), (r) => (this.programasExternas = r));
+    this.cargar(this.dbService.getInstancias('internas'), (r) => (this.instanciasInternas = r));
+    this.cargar(this.dbService.getInstancias('externas'), (r) => (this.instanciasExternas = r));
+    this.cargar(this.dbService.getProgramas('internas'), (r) => (this.programasInternas = r));
+    this.cargar(this.dbService.getProgramas('externas'), (r) => (this.programasExternas = r));
   }
 
   // Evita repetir los 4 subscribe iguales

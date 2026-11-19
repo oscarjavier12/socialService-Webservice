@@ -38,8 +38,8 @@ export class Programas implements OnInit {
   }
 
   obtenerDatos(): void {
-    this.cargar(this.dbService.getProgramasInternas(), (r) => this.programasInternos.set(r));
-    this.cargar(this.dbService.getProgramasExternas(), (r) => this.programasExternos.set(r));
+    this.cargar(this.dbService.getProgramas('internas'), (r) => this.programasInternos.set(r));
+    this.cargar(this.dbService.getProgramas('externas'), (r) => this.programasExternos.set(r));
   }
 
   private cargar(obs: any, asignar: (res: any[]) => void): void {
