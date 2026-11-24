@@ -1,0 +1,194 @@
+.tarjeta {
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px 48px 28px;
+    max-width: 1400px;
+    margin: 20px auto;
+    font-size: 14px;
+}
+
+.titulo {
+    text-align: center;
+    color: #002e6e;
+    font-size: 22px;
+    margin: 0 0 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 48px;
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Cada fila: etiqueta a la izquierda, campo a la derecha */
+.fila {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    align-items: start;
+    gap: 12px;
+}
+
+.fila>label {
+    font-size: 14px;
+    font-weight: 500;
+    padding-top: 8px;
+}
+
+.campo-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+/* Campos */
+.campo {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 2px solid #8a8fa8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.campo.corto {
+    width: 140px;
+}
+
+.campo.medio {
+    width: 230px;
+}
+
+.campo:disabled {
+    background: #eee;
+    color: #777;
+}
+
+.campo.invalido {
+    border-color: #c62828;
+}
+
+.campo.area {
+    resize: vertical;
+    min-height: 40px;
+}
+
+/* Carreras */
+.checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0;
+}
+
+/* Mensajes */
+small {
+    font-size: 12px;
+}
+
+.error {
+    color: #c62828;
+}
+
+.error-servidor {
+    color: #c62828;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* PDF */
+.pdf {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.oculto {
+    display: none;
+}
+
+.btn-azul {
+    background: #1d4b9b;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nombre-archivo {
+    font-size: 12px;
+    color: #555;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Botones */
+.acciones {
+    display: flex;
+    gap: 24px;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.btn-guardar,
+.btn-cancelar {
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-guardar {
+    border: 2px solid #2e9e45;
+    color: #2e9e45;
+}
+
+.btn-cancelar {
+    border: 2px solid #d32f2f;
+    color: #d32f2f;
+}
+
+.btn-guardar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Pantallas pequeñas: una sola columna */
+@media (max-width: 1000px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .tarjeta {
+        padding: 16px 20px;
+    }
+
+    .fila {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .fila>label {
+        padding-top: 0;
+    }
+}

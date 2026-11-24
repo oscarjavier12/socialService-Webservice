@@ -1,0 +1,228 @@
+<div class="tarjeta">
+  <h1 class="titulo">{{ titulo }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="grid">
+
+      <!-- ============ COLUMNA IZQUIERDA ============ -->
+      <div class="col">
+
+        <div class="fila">
+          <label for="clave">Clave</label>
+          <div class="campo-wrap">
+            <input id="clave" class="campo" type="text" formControlName="clave" [class.invalido]="invalido('clave')" />
+            @if (form.controls.clave.pending) { <small>Verificando...</small> }
+            @if (form.controls.clave.errors?.['claveDuplicada']) {
+            <small class="error">Ya existe un programa con esa clave</small>
+            } @else if (invalido('clave')) {
+            <small class="error">Campo obligatorio</small>
+            }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="tipoPrograma">Tipo de programa</label>
+          <div class="campo-wrap">
+            <input id="tipoPrograma" class="campo corto" type="text" [value]="tipoPrograma" disabled />
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="instancia">Instancia</label>
+          <div class="campo-wrap">
+            <select id="instancia" class="campo" formControlName="instancia" [class.invalido]="invalido('instancia')">
+              <option value="" disabled>
+                {{ cargandoInstancias ? 'Cargando instancias...' : 'Selecciona una instancia' }}
+              </option>
+              @for (i of instancias; track i.nombre) {
+              <option [value]="i.nombre">{{ i.nombre }}</option>
+              }
+            </select>
+            @if (invalido('instancia')) { <small class="error">Selecciona una instancia</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="nombre">Nombre del programa</label>
+          <div class="campo-wrap">
+            <input id="nombre" class="campo" type="text" formControlName="nombre"
+              [class.invalido]="invalido('nombre')" />
+            @if (invalido('nombre')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="tipoActividad">Tipo de actividad:</label>
+          <div class="campo-wrap">
+            <select id="tipoActividad" class="campo medio" formControlName="tipoActividad">
+              @for (t of tiposActividad; track t) {
+              <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="area">Área</label>
+          <div class="campo-wrap">
+            <input id="area" class="campo" type="text" formControlName="area" [class.invalido]="invalido('area')" />
+            @if (invalido('area')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label>Carreras requeridas</label>
+          <div class="campo-wrap">
+            <div class="checks">
+              @for (c of carrerasDisponibles; track c) {
+              <label class="check">
+                <input type="checkbox" [checked]="form.controls.carrerasRequeridas.value.includes(c)"
+                  (change)="toggleCarrera(c, $any($event.target).checked)" />
+                {{ c }}
+              </label>
+              }
+            </div>
+            @if (invalido('carrerasRequeridas')) {
+            <small class="error">Selecciona al menos una carrera</small>
+            }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="objetivo">Objetivo del programa</label>
+          <div class="campo-wrap">
+            <textarea id="objetivo" class="campo area" rows="2" formControlName="objetivo"
+              [class.invalido]="invalido('objetivo')"></textarea>
+            @if (invalido('objetivo')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="impactoSocial">Impacto social</label>
+          <div class="campo-wrap">
+            <textarea id="impactoSocial" class="campo area" rows="2" formControlName="impactoSocial"
+              [class.invalido]="invalido('impactoSocial')"></textarea>
+            @if (invalido('impactoSocial')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="responsable">Responsable del programa</label>
+          <div class="campo-wrap">
+            <input id="responsable" class="campo" type="text" formControlName="responsable"
+              [class.invalido]="invalido('responsable')" />
+            @if (invalido('responsable')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============ COLUMNA DERECHA ============ -->
+      <div class="col">
+
+        <div class="fila">
+          <label for="correo">Correo del responsable</label>
+          <div class="campo-wrap">
+            <input id="correo" class="campo" type="email" formControlName="correo"
+              [class.invalido]="invalido('correo')" />
+            @if (invalido('correo')) { <small class="error">Ingresa un correo válido</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="telefonoContacto">Teléfono de contacto</label>
+          <div class="campo-wrap">
+            <input id="telefonoContacto" class="campo" type="tel" maxlength="10" formControlName="telefonoContacto"
+              [class.invalido]="invalido('telefonoContacto')" />
+            @if (invalido('telefonoContacto')) { <small class="error">Ingresa 10 dígitos</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="telefonoOficina">Teléfono de oficina</label>
+          <div class="campo-wrap">
+            <input id="telefonoOficina" class="campo" type="text" placeholder="9511234567 ext. 1013"
+              formControlName="telefonoOficina" [class.invalido]="invalido('telefonoOficina')" />
+            @if (invalido('telefonoOficina')) {
+            <small class="error">Usa 10 dígitos, opcionalmente con "ext. 123"</small>
+            }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="compensacion">Compensación económica</label>
+          <div class="campo-wrap">
+            <select id="compensacion" class="campo corto" formControlName="compensacionEconomica">
+              <option value="NO">NO</option>
+              <option value="SI">SI</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="benD">Beneficiarios directos</label>
+          <div class="campo-wrap">
+            <input id="benD" class="campo" type="number" min="0" formControlName="beneficiariosDirectos"
+              [class.invalido]="invalido('beneficiariosDirectos')" />
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="benI">Beneficiarios indirectos</label>
+          <div class="campo-wrap">
+            <input id="benI" class="campo" type="number" min="0" formControlName="beneficiariosIndirectos"
+              [class.invalido]="invalido('beneficiariosIndirectos')" />
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="fSol">Fecha de solicitud</label>
+          <div class="campo-wrap">
+            <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud"
+              [class.invalido]="invalido('fechaSolicitud')" />
+            @if (invalido('fechaSolicitud')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="fIni">Fecha de inicio</label>
+          <div class="campo-wrap">
+            <input id="fIni" class="campo" type="date" formControlName="fechaInicio"
+              [class.invalido]="invalido('fechaInicio')" />
+            @if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="fTer">Fecha de término</label>
+          <div class="campo-wrap">
+            <input id="fTer" class="campo" type="date" formControlName="fechaTermino"
+              [class.invalido]="invalido('fechaTermino')" />
+            @if (invalido('fechaTermino')) { <small class="error">Campo obligatorio</small> }
+          </div>
+        </div>
+
+        <div class="fila">
+          <label for="pdf">PDF</label>
+          <div class="campo-wrap pdf">
+            <label for="pdf" class="btn-azul">Subir archivo</label>
+            <input id="pdf" class="oculto" type="file" accept="application/pdf" (change)="seleccionarPdf($event)" />
+            @if (archivoPdf) { <span class="nombre-archivo">{{ archivoPdf.name }}</span> }
+          </div>
+        </div>
+
+        @if (errorServidor) {
+        <p class="error-servidor">{{ errorServidor }}</p>
+        }
+
+        <div class="acciones">
+          <button class="btn-guardar" type="submit" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' : (idEdicion ? 'Actualizar' : 'Guardar') }}
+          </button>
+          <button class="btn-cancelar" type="button" (click)="cancelar()">Cancelar</button>
+        </div>
+
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,5 +1,5 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../servicios/conexiones';
 
 @Component({
@@ -9,9 +9,14 @@ import { DatabaseService } from '../../servicios/conexiones';
   templateUrl: './instancias.html',
 })
 export class Instancias implements OnInit {
+  private router = inject(Router);
   instanciasInternas = signal<any[]>([]);
   instanciasExternas = signal<any[]>([]);
   tipoActual = signal<string>('Interno');
+  eliminando = signal(false);
+  private get origen(): 'internas' | 'externas' {
+    return this.tipoActual() === 'Externo' ? 'externas' : 'internas';
+  }
 
   // Instancia seleccionada para eliminar (null = modal cerrado)
   instanciaAEliminar = signal<any | null>(null);
@@ -31,15 +36,18 @@ export class Instancias implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      this.tipoActual.set(params['tipo'] || 'Interno');
-      this.instanciaAEliminar.set(null); // cierra el modal al cambiar de tipo
+      this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
+      this.instanciaAEliminar.set(null);
+      this.obtenerDatos();
     });
-    this.obtenerDatos();
   }
 
   obtenerDatos(): void {
-    this.cargar(this.dbService.getInstancias('internas'), (r) => this.instanciasInternas.set(r));
-    this.cargar(this.dbService.getInstancias('externas'), (r) => this.instanciasExternas.set(r));
+    if (this.tipoActual() === 'Externo') {
+      this.cargar(this.dbService.getInstancias('externas'), (r) => this.instanciasExternas.set(r));
+    } else {
+      this.cargar(this.dbService.getInstancias('internas'), (r) => this.instanciasInternas.set(r));
+    }
   }
 
   private cargar(obs: any, asignar: (res: any[]) => void): void {
@@ -49,12 +57,17 @@ export class Instancias implements OnInit {
     });
   }
 
-  agregar(): void {
-    console.log('Agregar instancia', this.tipoActual());
+  agregar() {
+    this.router.navigate(['/agregar-instancias', this.tipoActual() === 'Externo' ? 'externas' : 'internas']);
+  }
+
+  idDe(i: any): string {
+    const id = i?._id ?? i?.id;
+    return typeof id === 'object' && id !== null ? id.$oid : id;
   }
 
   editar(instancia: any): void {
-    console.log('Editar', instancia);
+    this.router.navigate(['/editar-instancias', this.origen, this.idDe(instancia)]);
   }
 
   // --- Eliminar con modal ---
@@ -69,8 +82,12 @@ export class Instancias implements OnInit {
   confirmarEliminar(): void {
     const instancia = this.instanciaAEliminar();
     if (!instancia) return;
-    console.log('Eliminar', instancia);
-    // Aquí llamarías a tu servicio y, al terminar, this.obtenerDatos();
-    this.instanciaAEliminar.set(null);
+
+    const origen = this.tipoActual() === 'Externo' ? 'externas' : 'internas';
+    this.dbService.eliminarInstancia(origen, instancia._id).subscribe({
+      next: () => { this.instanciaAEliminar.set(null); this.obtenerDatos(); },
+      error: (err) => { console.error('Error al eliminar:', err); this.instanciaAEliminar.set(null); },
+    });
   }
+
 }

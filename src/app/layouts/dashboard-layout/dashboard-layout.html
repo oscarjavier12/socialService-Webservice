@@ -22,6 +22,7 @@
     </div>
 </header>
 
+@if (mostrarFiltros()) {
 <section class="barra-filtros">
     <label for="select-seccion">Elige:</label>
     <select id="select-seccion" class="campo" (change)="cambiarSeccion($any($event.target).value)">
@@ -35,6 +36,7 @@
         <option value="Externo" [selected]="tipoSeleccionado() === 'Externo'">Externo</option>
     </select>
 </section>
+}
 
 <section class="contenido">
     <router-outlet></router-outlet>

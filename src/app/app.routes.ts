@@ -3,7 +3,9 @@ import { Catalogo } from './componentes/catalogo/catalogo';
 import { PublicLayout } from './layouts/public-layout/public-layout';
 import { DashboardLayout } from './layouts/dashboard-layout/dashboard-layout';
 import { Programas } from './componentes/programas/programas';
-import { Instancias  } from './componentes/instancias/instancias';
+import { Instancias } from './componentes/instancias/instancias';
+import { AgregarProgramas } from './componentes/programas/agregar-programas/agregar-programas';
+import { AgregarInstancias } from './componentes/instancias/agregar-instancias/agregar-instancias';
 
 
 export const routes: Routes = [
@@ -23,6 +25,10 @@ export const routes: Routes = [
             { path: '', redirectTo: 'programas', pathMatch: 'full' },
             { path: 'programas', component: Programas },
             { path: 'instancias', component: Instancias },
+            { path: 'agregar-programas/:origen', component: AgregarProgramas },
+            { path: 'agregar-instancias/:origen', component: AgregarInstancias },
+            { path: 'editar-programas/:origen/:id', component: AgregarProgramas },
+            { path: 'editar-instancias/:origen/:id', component: AgregarInstancias },
         ],
     },
 ];

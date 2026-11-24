@@ -1,0 +1,83 @@
+<div class="contenedor">
+    <h1 class="titulo">{{ titulo }}</h1>
+
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+        <div class="fila">
+            <label for="rfc" [class.gris]="esInterno">RFC</label>
+            <div class="campo-wrap">
+                <input id="rfc" class="campo" type="text" formControlName="rfc" maxlength="13"
+                    [class.invalido]="invalido('rfc')" />
+                @if (invalido('rfc')) {
+                <small class="error">Ingresa un RFC válido</small>
+                }
+            </div>
+        </div>
+
+        <div class="fila">
+            <label for="nombre">Nombre de la instancia</label>
+            <div class="campo-wrap">
+                <input id="nombre" class="campo" type="text" formControlName="nombre"
+                    [class.invalido]="invalido('nombre')" />
+                @if (invalido('nombre')) {
+                <small class="error">Campo obligatorio</small>
+                }
+            </div>
+        </div>
+
+        <div class="fila">
+            <label for="responsable">Responsable de instancia</label>
+            <div class="campo-wrap">
+                <input id="responsable" class="campo" type="text" formControlName="responsable"
+                    [class.invalido]="invalido('responsable')" />
+                @if (invalido('responsable')) {
+                <small class="error">Campo obligatorio</small>
+                }
+            </div>
+        </div>
+
+        <div class="fila">
+            <label for="domicilio" [class.gris]="esInterno">Domicilio</label>
+            <div class="campo-wrap">
+                <input id="domicilio" class="campo" type="text" formControlName="domicilio"
+                    [class.invalido]="invalido('domicilio')" />
+                @if (invalido('domicilio')) {
+                <small class="error">Campo obligatorio</small>
+                }
+            </div>
+        </div>
+
+        <div class="fila">
+            <label for="telefono">Teléfono</label>
+            <div class="campo-wrap">
+                <input id="telefono" class="campo" type="tel" formControlName="telefono" maxlength="10"
+                    [class.invalido]="invalido('telefono')" />
+                @if (invalido('telefono')) {
+                <small class="error">Ingresa 10 dígitos</small>
+                }
+            </div>
+        </div>
+
+        <div class="fila">
+            <label for="correo">Correo electrónico</label>
+            <div class="campo-wrap">
+                <input id="correo" class="campo" type="email" formControlName="correo"
+                    [class.invalido]="invalido('correo')" />
+                @if (invalido('correo')) {
+                <small class="error">Ingresa un correo válido</small>
+                }
+            </div>
+        </div>
+
+        @if (errorServidor) {
+        <p class="error-servidor">{{ errorServidor }}</p>
+        }
+
+        <div class="botones">
+            <button class="btn-guardar" type="submit" [disabled]="guardando">
+                {{ guardando ? 'Guardando...' : (idEdicion ? 'Actualizar' : 'Guardar') }}
+            </button>
+            <button class="btn-cancelar" type="button" (click)="cancelar()">Cancelar</button>
+        </div>
+    </form>
+</div>

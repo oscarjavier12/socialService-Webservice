@@ -18,14 +18,14 @@
                 </tr>
             </thead>
             <tbody>
-                @for (p of programasActuales(); track p.clave) {
+                @for (p of programasActuales(); track idDe(p)) {
                 <tr [class.fila-eliminar]="programaAEliminar() === p">
                     <td>{{ p.clave }}</td>
-                    <td>{{ p.tipo_programa || tipoActual() }}</td>
+                    <td>{{ p.tipoPrograma ?? p.tipo_programa ?? tipoActual() }}</td>
                     <td>{{ p.instancia }}</td>
-                    <td>{{ p.nombre }}</td>
+                    <td>{{ p.nombrePrograma ?? p.nombre }}</td>
                     <td>{{ p.area }}</td>
-                    <td>{{ formatCarreras(p.carreras_requeridas) }}</td>
+                    <td>{{ formatCarreras(p.carrerasRequeridas ?? p.carreras_requeridas) }}</td>
                     <td>
                         <button class="icono pdf" type="button" title="Ver PDF" (click)="verPdf(p)">
                             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
@@ -76,8 +76,12 @@
         <p class="modal-texto">¿Seguro que desea eliminar este registro?</p>
 
         <div class="modal-botones">
-            <button class="btn-si" type="button" (click)="confirmarEliminar()">Sí, continuar</button>
-            <button class="btn-no" type="button" (click)="cancelarEliminar()">No, cancelar</button>
+            <button class="btn-si" type="button" [disabled]="eliminando()" (click)="confirmarEliminar()">
+                {{ eliminando() ? 'Eliminando...' : 'Sí, continuar' }}
+            </button>
+            <button class="btn-no" type="button" [disabled]="eliminando()" (click)="cancelarEliminar()">
+                No, cancelar
+            </button>
         </div>
     </div>
 </div>

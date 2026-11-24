@@ -64,8 +64,11 @@
         <p class="modal-texto">¿Seguro que desea eliminar este registro?</p>
 
         <div class="modal-botones">
-            <button class="btn-si" type="button" (click)="confirmarEliminar()">Sí, continuar</button>
-            <button class="btn-no" type="button" (click)="cancelarEliminar()">No, cancelar</button>
+            <button class="btn-si" type="button" [disabled]="eliminando()" (click)="confirmarEliminar()">
+                {{ eliminando() ? 'Eliminando...' : 'Sí, continuar' }}
+            </button>
+            <button class="btn-no" type="button" [disabled]="eliminando()" (click)="cancelarEliminar()">No,
+                cancelar</button>
         </div>
     </div>
 </div>

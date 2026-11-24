@@ -12,6 +12,7 @@ import { filter } from 'rxjs';
 export class DashboardLayout implements OnInit {
   seccionSeleccionada = signal<string>('programas');
   tipoSeleccionado = signal<string>('Interno');
+  mostrarFiltros = signal<boolean>(true); // 👈 nueva
 
   constructor(private router: Router) { }
 
@@ -22,16 +23,23 @@ export class DashboardLayout implements OnInit {
       .subscribe(() => this.sincronizar());
   }
 
-  // Lee sección y tipo desde la URL actual
   private sincronizar(): void {
     const tree = this.router.parseUrl(this.router.url);
     const segmentos = tree.root.children['primary']?.segments ?? [];
-    const seccion = segmentos[segmentos.length - 1]?.path;
+    const primero = segmentos[0]?.path ?? '';
 
-    if (seccion === 'instancias' || seccion === 'programas') {
-      this.seccionSeleccionada.set(seccion);
+    // 👇 Oculta la barra en las pantallas de "agregar-..."
+    this.mostrarFiltros.set(!primero.startsWith('agregar-'));
+
+    // Solo sincroniza sección/tipo cuando la barra es visible
+    // (en /agregar-programas/internas el último segmento es "internas", no una sección)
+    if (this.mostrarFiltros()) {
+      const seccion = segmentos[segmentos.length - 1]?.path;
+      if (seccion === 'instancias' || seccion === 'programas') {
+        this.seccionSeleccionada.set(seccion);
+      }
+      this.tipoSeleccionado.set(tree.queryParams['tipo'] === 'Externo' ? 'Externo' : 'Interno');
     }
-    this.tipoSeleccionado.set(tree.queryParams['tipo'] === 'Externo' ? 'Externo' : 'Interno');
   }
 
   cambiarSeccion(valor: string): void {

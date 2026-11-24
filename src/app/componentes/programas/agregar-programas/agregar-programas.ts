@@ -1,0 +1,266 @@
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  AbstractControl, AsyncValidatorFn, FormBuilder, ReactiveFormsModule,
+  ValidationErrors, Validators
+} from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of, timer } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { DatabaseService } from '../../../servicios/conexiones';
+
+type Origen = 'internas' | 'externas';
+
+@Component({
+  selector: 'app-agregar-programas',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './agregar-programas.html',
+  styleUrl: './agregar-programas.css'
+})
+export class AgregarProgramas implements OnInit {
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private db = inject(DatabaseService);
+
+  origen: Origen = 'internas';
+  instancias: any[] = [];
+  cargandoInstancias = true;
+  guardando = false;
+  errorServidor = '';
+  archivoPdf: File | null = null;
+
+  // Modo edición: si la ruta trae :id, se edita en lugar de crear
+  idEdicion: string | null = null;
+  private programaOriginal: any = null;
+
+  tiposActividad = ['Apoyo Administrativo', 'Apoyo Técnico', 'Apoyo a la Comunidad', 'Investigación', 'Otro'];
+
+  // En mayúsculas, como se guardan en la base de datos
+  carrerasDisponibles = [
+    'LIC. EN BIOLOGÍA', 'LIC. EN CIENCIA DE DATOS',
+    'ING. FORESTAL', 'ING. AMBIENTAL',
+    'ING. INFORMÁTICA', 'ING. EN GESTIÓN EMPRESARIAL (VIRTUAL)',
+    'ING. EN TICS', 'ING. EN SISTEMAS COMPUTACIONALES (VIRTUAL)'
+  ];
+
+  form!: ReturnType<typeof this.crearForm>;
+
+  ngOnInit() {
+    const param = this.route.snapshot.paramMap.get('origen');
+    if (param !== 'internas' && param !== 'externas') {
+      this.router.navigate(['/']);
+      return;
+    }
+    this.origen = param;
+    this.idEdicion = this.route.snapshot.paramMap.get('id');
+    this.form = this.crearForm();
+    this.cargarInstancias();
+    if (this.idEdicion) this.cargarPrograma(this.idEdicion);
+  }
+
+  get titulo() {
+    const t = this.origen === 'internas' ? 'INTERNO' : 'EXTERNO';
+    return this.idEdicion ? `EDITAR ${t}` : t;
+  }
+
+  get tipoPrograma() {
+    return this.origen === 'internas' ? 'Interno' : 'Externo';
+  }
+
+  private crearForm() {
+    return this.fb.nonNullable.group({
+      clave: ['', [Validators.required], [this.claveUnica()]],
+      instancia: ['', Validators.required],
+      nombre: ['', Validators.required],
+      tipoActividad: [this.tiposActividad[0], Validators.required],
+      area: ['', Validators.required],
+      carrerasRequeridas: [[] as string[], Validators.required],
+      objetivo: ['', Validators.required],
+      impactoSocial: ['', Validators.required],
+      responsable: ['', Validators.required],
+      correo: ['', [Validators.required, Validators.email]],
+      telefonoContacto: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+      // Acepta "9515170788" o "9515170788 ext. 1013"
+      telefonoOficina: ['', Validators.pattern(/^\d{10}( ext\. ?\d+)?$/i)],
+      compensacionEconomica: ['NO', Validators.required],
+      beneficiariosDirectos: [0, [Validators.required, Validators.min(0)]],
+      beneficiariosIndirectos: [0, [Validators.required, Validators.min(0)]],
+      fechaSolicitud: ['', Validators.required],
+      fechaInicio: ['', Validators.required],
+      fechaTermino: ['', Validators.required],
+    });
+  }
+
+  private cargarInstancias() {
+    this.db.getInstancias(this.origen).subscribe({
+      next: (lista: any[]) => {
+        this.instancias = lista
+          .filter(i => i.nombre)
+          .sort((a, b) => a.nombre.localeCompare(b.nombre));
+        this.cargandoInstancias = false;
+      },
+      error: () => {
+        this.errorServidor = 'No se pudieron cargar las instancias';
+        this.cargandoInstancias = false;
+      }
+    });
+  }
+
+  // El _id puede llegar como texto, como { $oid } o como "id"
+  private idDe(p: any): string {
+    const id = p?._id ?? p?.id;
+    return typeof id === 'object' && id !== null ? id.$oid : id;
+  }
+
+  // Busca el programa y llena el formulario (modo edición)
+  private cargarPrograma(id: string) {
+    this.db.getProgramas(this.origen).subscribe({
+      next: (lista: any[]) => {
+        const p = lista.find(x => this.idDe(x) === id);
+        if (!p) {
+          this.errorServidor = 'No se encontró el programa';
+          return;
+        }
+        this.programaOriginal = p;
+        this.form.patchValue({
+          clave: p.clave ?? '',
+          instancia: p.instancia ?? '',
+          nombre: p.nombre ?? '',
+          tipoActividad: p.tipo_actividad ?? this.tiposActividad[0],
+          area: p.area ?? '',
+          carrerasRequeridas: p.carreras_requeridas ?? [],
+          objetivo: p.objetivo ?? '',
+          impactoSocial: p.impacto_social ?? '',
+          responsable: p.responsable?.nombre ?? '',
+          correo: p.responsable?.correo ?? '',
+          telefonoContacto: p.responsable?.telefono_contacto ?? '',
+          telefonoOficina: p.responsable?.telefono_oficina ?? '',
+          compensacionEconomica: p.compensacion_economica ?? 'NO',
+          beneficiariosDirectos: p.beneficiarios_directos ?? 0,
+          beneficiariosIndirectos: p.beneficiarios_indirectos ?? 0,
+          fechaSolicitud: this.fechaAIso(p.fecha_solicitud),
+          fechaInicio: this.fechaAIso(p.fecha_inicio),
+          fechaTermino: this.fechaAIso(p.fecha_termino),
+        });
+      },
+      error: () => this.errorServidor = 'No se pudo cargar el programa'
+    });
+  }
+
+  private claveUnica(): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      const valor = (control.value ?? '').toString().trim().toLowerCase();
+      if (!valor) return of(null);
+      return timer(400).pipe(
+        switchMap(() => this.db.getProgramas(this.origen)),
+        map((programas: any[]) =>
+          programas.some(p =>
+            this.idDe(p) !== this.idEdicion && // ignora el propio programa al editar
+            (p.clave ?? '').toString().trim().toLowerCase() === valor)
+            ? { claveDuplicada: true }
+            : null
+        ),
+        catchError(() => of(null))
+      );
+    };
+  }
+
+  toggleCarrera(carrera: string, marcado: boolean) {
+    const ctrl = this.form.controls.carrerasRequeridas;
+    const actuales = ctrl.value;
+    ctrl.setValue(marcado ? [...actuales, carrera] : actuales.filter(c => c !== carrera));
+    ctrl.markAsTouched();
+  }
+
+  seleccionarPdf(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.archivoPdf = input.files?.[0] ?? null;
+  }
+
+  // "2026-09-04" -> "04/09/2026"
+  private formatoFecha(iso: string): string {
+    const [a, m, d] = iso.split('-');
+    return a && m && d ? `${d}/${m}/${a}` : iso;
+  }
+
+  // "04/09/2026" -> "2026-09-04" (para <input type="date">)
+  private fechaAIso(f: string): string {
+    const [d, m, a] = (f ?? '').split('/');
+    return d && m && a ? `${a}-${m}-${d}` : '';
+  }
+
+  // Arma el documento con la misma estructura que ya tienes en la base de datos
+  private construirPayload() {
+    const f = this.form.getRawValue();
+    const inst = this.instancias.find(i => i.nombre === f.instancia);
+
+    return {
+      clave: f.clave.trim(),
+      instancia_id: inst?.id ?? this.programaOriginal?.instancia_id ?? null,
+      instancia: f.instancia,
+      nombre: f.nombre.trim(),
+      area: f.area.trim(),
+      carreras_requeridas: f.carrerasRequeridas,
+      objetivo: f.objetivo.trim(),
+      impacto_social: f.impactoSocial.trim(),
+      responsable: {
+        id: this.programaOriginal?.responsable?.id ?? null,
+        nombre: f.responsable.trim(),
+        correo: f.correo.trim(),
+        telefono_contacto: f.telefonoContacto,
+        telefono_oficina: f.telefonoOficina.trim() || null,
+      },
+      tipo_actividad: f.tipoActividad,
+      compensacion_economica: f.compensacionEconomica,
+      beneficiarios_directos: Number(f.beneficiariosDirectos),
+      beneficiarios_indirectos: Number(f.beneficiariosIndirectos),
+      fecha_solicitud: this.formatoFecha(f.fechaSolicitud),
+      fecha_inicio: this.formatoFecha(f.fechaInicio),
+      fecha_termino: this.formatoFecha(f.fechaTermino),
+    };
+  }
+
+  guardar() {
+    this.errorServidor = '';
+    if (this.form.invalid || this.form.pending) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.guardando = true;
+
+    const payload = this.construirPayload();
+    const peticion = this.idEdicion
+      ? this.db.actualizarPrograma(this.origen, this.idEdicion, payload)
+      : this.db.agregarPrograma(this.origen, payload);
+
+    peticion.subscribe({
+      next: () => this.volverAlListado(),
+      error: (err) => {
+        this.guardando = false;
+        if (err?.status === 409) {
+          this.errorServidor = 'Ya existe un programa con esa clave';
+        } else {
+          this.errorServidor = this.idEdicion
+            ? 'No se pudo actualizar el programa'
+            : 'No se pudo guardar el programa';
+        }
+      }
+    });
+  }
+
+  cancelar() {
+    this.volverAlListado();
+  }
+
+  private volverAlListado() {
+    this.router.navigate(['/programas'], {
+      queryParams: { tipo: this.origen === 'externas' ? 'Externo' : 'Interno' }
+    });
+  }
+
+  invalido(campo: keyof typeof this.form.controls): boolean {
+    const c = this.form.controls[campo];
+    return c.invalid && c.touched;
+  }
+}

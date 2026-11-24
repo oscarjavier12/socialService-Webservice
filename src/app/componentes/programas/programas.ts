@@ -1,5 +1,5 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../servicios/conexiones';
 
 @Component({
@@ -9,58 +9,67 @@ import { DatabaseService } from '../../servicios/conexiones';
   templateUrl: './programas.html',
 })
 export class Programas implements OnInit {
+  private router = inject(Router);
+  private dbService = inject(DatabaseService);
+  private route = inject(ActivatedRoute);
+
   programasInternos = signal<any[]>([]);
   programasExternos = signal<any[]>([]);
   tipoActual = signal<string>('Interno');
-
-  // Programa seleccionado para eliminar (null = modal cerrado)
   programaAEliminar = signal<any | null>(null);
+  eliminando = signal(false);
 
   programasActuales = computed(() =>
     this.tipoActual() === 'Externo' ? this.programasExternos() : this.programasInternos()
   );
-
   titulo = computed(() =>
     this.tipoActual() === 'Externo' ? 'PROGRAMAS EXTERNOS' : 'PROGRAMAS INTERNOS'
   );
 
-  constructor(
-    private dbService: DatabaseService,
-    private route: ActivatedRoute
-  ) { }
-
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      this.tipoActual.set(params['tipo'] || 'Interno');
+      this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
       this.programaAEliminar.set(null); // cierra el modal al cambiar de tipo
+      this.obtenerDatos();
     });
-    this.obtenerDatos();
+
+    // Precarga: cuando abras "Agregar nuevo", las instancias ya estarán en caché
+    this.dbService.getInstancias('internas').subscribe({ error: () => { } });
+    this.dbService.getInstancias('externas').subscribe({ error: () => { } });
+  }
+
+  private get origen(): 'internas' | 'externas' {
+    return this.tipoActual() === 'Externo' ? 'externas' : 'internas';
   }
 
   obtenerDatos(): void {
-    this.cargar(this.dbService.getProgramas('internas'), (r) => this.programasInternos.set(r));
-    this.cargar(this.dbService.getProgramas('externas'), (r) => this.programasExternos.set(r));
+    this.dbService.getProgramas(this.origen).subscribe({
+      next: (res) => {
+        if (this.origen === 'externas') this.programasExternos.set(res);
+        else this.programasInternos.set(res);
+      },
+      error: (err) => console.error('Error al cargar programas:', err),
+    });
   }
 
-  private cargar(obs: any, asignar: (res: any[]) => void): void {
-    obs.subscribe({
-      next: (res: any) => asignar(res),
-      error: (err: any) => console.error('Error al cargar programas:', err),
-    });
+  // El _id puede llegar como texto, como { $oid } o como "id"
+  idDe(p: any): string {
+    const id = p?._id ?? p?.id;
+    return typeof id === 'object' && id !== null ? id.$oid : id;
   }
 
   // La carrera puede venir como texto, arreglo o null
   formatCarreras(c: any): string {
     if (!c) return '—';
-    return Array.isArray(c) ? c.join('  ') : c;
+    return Array.isArray(c) ? c.join(', ') : c;
   }
 
   agregar(): void {
-    console.log('Agregar programa', this.tipoActual());
+    this.router.navigate(['/agregar-programas', this.origen]);
   }
 
   editar(programa: any): void {
-    console.log('Editar', programa);
+    this.router.navigate(['/editar-programas', this.origen, this.idDe(programa)]);
   }
 
   verPdf(programa: any): void {
@@ -78,9 +87,20 @@ export class Programas implements OnInit {
 
   confirmarEliminar(): void {
     const programa = this.programaAEliminar();
-    if (!programa) return;
-    console.log('Eliminar', programa);
-    // Aquí llamarías a tu servicio y, al terminar, this.obtenerDatos();
-    this.programaAEliminar.set(null);
+    if (!programa || this.eliminando()) return;
+
+    this.eliminando.set(true);
+    this.dbService.eliminarPrograma(this.origen, this.idDe(programa)).subscribe({
+      next: () => {
+        this.eliminando.set(false);
+        this.programaAEliminar.set(null);
+        this.obtenerDatos(); // el caché ya se invalidó en el servicio
+      },
+      error: (err) => {
+        console.error('Error al eliminar el programa:', err);
+        this.eliminando.set(false);
+        this.programaAEliminar.set(null);
+      },
+    });
   }
 }
