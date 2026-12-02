@@ -103,4 +103,21 @@ export class Programas implements OnInit {
       },
     });
   }
+  // "15/06/2027" -> Date (a las 00:00). Devuelve null si el formato no es válido
+  private parseFecha(texto: string | null | undefined): Date | null {
+    if (!texto) return null;
+    const [d, m, a] = texto.split('/').map(Number);
+    if (!d || !m || !a) return null;
+    return new Date(a, m - 1, d);
+  }
+
+
+  // Vencido = la fecha de término ya pasó (el mismo día de término todavía no cuenta)
+  esVencido(p: any): boolean {
+    const termino = this.parseFecha(p?.fecha_termino);
+    if (!termino) return false;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return termino < hoy;
+  }
 }

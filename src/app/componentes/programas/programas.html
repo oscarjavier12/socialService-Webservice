@@ -5,6 +5,29 @@
 
     <div class="tabla-wrapper">
         <table class="tabla">
+            <colgroup>
+                <col style="width:170px"> <!-- Clave -->
+                <col style="width:100px"> <!-- Tipo -->
+                <col style="width:240px"> <!-- Instancia -->
+                <col style="width:240px"> <!-- Nombre -->
+                <col style="width:200px"> <!-- Área -->
+                <col style="width:220px"> <!-- Carreras -->
+                <col style="width:320px"> <!-- Objetivo -->
+                <col style="width:420px"> <!-- Impacto -->
+                <col style="width:180px"> <!-- Responsable -->
+                <col style="width:230px"> <!-- Correo -->
+                <col style="width:130px"> <!-- Tel contacto -->
+                <col style="width:170px"> <!-- Tel oficina -->
+                <col style="width:170px"> <!-- Tipo actividad -->
+                <col style="width:120px"> <!-- Compensación -->
+                <col style="width:100px"> <!-- Benef dir -->
+                <col style="width:100px"> <!-- Benef ind -->
+                <col style="width:120px"> <!-- F. solicitud -->
+                <col style="width:120px"> <!-- F. inicio -->
+                <col style="width:120px"> <!-- F. término -->
+                <col style="width:70px"> <!-- PDF -->
+                <col style="width:100px"> <!-- Acción -->
+            </colgroup>
             <thead>
                 <tr>
                     <th>Clave</th>
@@ -13,19 +36,45 @@
                     <th>Nombre del programa</th>
                     <th>Área</th>
                     <th>Carrera Requerida</th>
+                    <th>Objetivo</th>
+                    <th>Impacto social</th>
+                    <th>Responsable</th>
+                    <th>Correo</th>
+                    <th>Tel. contacto</th>
+                    <th>Tel. oficina</th>
+                    <th>Tipo de actividad</th>
+                    <th>Compensación</th>
+                    <th>Benef. directos</th>
+                    <th>Benef. indirectos</th>
+                    <th>Fecha solicitud</th>
+                    <th>Fecha inicio</th>
+                    <th>Fecha término</th>
                     <th>PDF</th>
-                    <th>Acción</th>
+                    <th class="col-fija">Acción</th>
                 </tr>
             </thead>
             <tbody>
                 @for (p of programasActuales(); track idDe(p)) {
-                <tr [class.fila-eliminar]="programaAEliminar() === p">
+                <tr [class.fila-vencida]="esVencido(p)" [class.fila-eliminar]="programaAEliminar() === p">
                     <td>{{ p.clave }}</td>
-                    <td>{{ p.tipoPrograma ?? p.tipo_programa ?? tipoActual() }}</td>
+                    <td>{{ tipoActual() }}</td>
                     <td>{{ p.instancia }}</td>
-                    <td>{{ p.nombrePrograma ?? p.nombre }}</td>
+                    <td>{{ p.nombre }}</td>
                     <td>{{ p.area }}</td>
-                    <td>{{ formatCarreras(p.carrerasRequeridas ?? p.carreras_requeridas) }}</td>
+                    <td>{{ formatCarreras(p.carreras_requeridas) }}</td>
+                    <td class="texto-largo">{{ p.objetivo }}</td>
+                    <td class="texto-largo">{{ p.impacto_social }}</td>
+                    <td>{{ p.responsable?.nombre ?? '—' }}</td>
+                    <td>{{ p.responsable?.correo ?? '—' }}</td>
+                    <td>{{ p.responsable?.telefono_contacto ?? '—' }}</td>
+                    <td>{{ p.responsable?.telefono_oficina ?? '—' }}</td>
+                    <td>{{ p.tipo_actividad }}</td>
+                    <td>{{ p.compensacion_economica }}</td>
+                    <td>{{ p.beneficiarios_directos }}</td>
+                    <td>{{ p.beneficiarios_indirectos }}</td>
+                    <td>{{ p.fecha_solicitud }}</td>
+                    <td>{{ p.fecha_inicio }}</td>
+                    <td>{{ p.fecha_termino??"Indefinido" }}</td>
                     <td>
                         <button class="icono pdf" type="button" title="Ver PDF" (click)="verPdf(p)">
                             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
@@ -37,7 +86,7 @@
                             </svg>
                         </button>
                     </td>
-                    <td class="acciones">
+                    <td class="acciones col-fija">
                         <button class="icono editar" type="button" title="Editar" (click)="editar(p)">
                             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -53,36 +102,39 @@
                         </button>
                     </td>
                 </tr>
+
+
                 } @empty {
                 <tr>
-                    <td colspan="8" class="vacio">No hay programas para mostrar.</td>
+                    <td colspan="21" class="vacio">No hay programas para mostrar.</td>
                 </tr>
                 }
+
             </tbody>
         </table>
+        
     </div>
-</div>
 
-<!-- Modal de confirmación -->
-@if (programaAEliminar()) {
-<div class="modal-fondo" (click)="cancelarEliminar()">
-    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <svg class="modal-icono" viewBox="0 0 64 56" width="64" height="56">
-            <path d="M32 4 L60 52 H4 Z" fill="#fff" stroke="#e00000" stroke-width="6" stroke-linejoin="round" />
-            <rect x="29" y="20" width="6" height="18" rx="1" fill="#111" />
-            <rect x="29" y="42" width="6" height="6" rx="1" fill="#111" />
-        </svg>
+    <!-- Modal de confirmación -->
+    @if (programaAEliminar()) {
+    <div class="modal-fondo" (click)="cancelarEliminar()">
+        <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <svg class="modal-icono" viewBox="0 0 64 56" width="64" height="56">
+                <path d="M32 4 L60 52 H4 Z" fill="#fff" stroke="#e00000" stroke-width="6" stroke-linejoin="round" />
+                <rect x="29" y="20" width="6" height="18" rx="1" fill="#111" />
+                <rect x="29" y="42" width="6" height="6" rx="1" fill="#111" />
+            </svg>
 
-        <p class="modal-texto">¿Seguro que desea eliminar este registro?</p>
+            <p class="modal-texto">¿Seguro que desea eliminar este registro?</p>
 
-        <div class="modal-botones">
-            <button class="btn-si" type="button" [disabled]="eliminando()" (click)="confirmarEliminar()">
-                {{ eliminando() ? 'Eliminando...' : 'Sí, continuar' }}
-            </button>
-            <button class="btn-no" type="button" [disabled]="eliminando()" (click)="cancelarEliminar()">
-                No, cancelar
-            </button>
+            <div class="modal-botones">
+                <button class="btn-si" type="button" [disabled]="eliminando()" (click)="confirmarEliminar()">
+                    {{ eliminando() ? 'Eliminando...' : 'Sí, continuar' }}
+                </button>
+                <button class="btn-no" type="button" [disabled]="eliminando()" (click)="cancelarEliminar()">
+                    No, cancelar
+                </button>
+            </div>
         </div>
     </div>
-</div>
-}
+    }

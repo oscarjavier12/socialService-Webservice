@@ -1,6 +1,35 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { forkJoin, catchError, of } from 'rxjs';
 import { DatabaseService } from '../../servicios/conexiones';
+
+interface Responsable {
+  id: string | null;
+  nombre: string;
+  correo?: string;
+  telefono_contacto?: string;
+  telefono_oficina?: string;
+}
+
+interface Programa {
+  _id: string;
+  clave: string;
+  instancia_id: string;
+  instancia: string;
+  nombre: string;
+  area?: string;
+  carreras_requeridas?: string[];
+  objetivo?: string;
+  impacto_social?: string;
+  responsable: Responsable | null;
+  tipo_actividad: string;
+  compensacion_economica?: string;
+  beneficiarios_directos?: number;
+  beneficiarios_indirectos?: number;
+  fecha_solicitud?: string;
+  fecha_inicio?: string;
+  fecha_termino?: string | null;
+}
 
 @Component({
   selector: 'app-catalogo',
@@ -10,24 +39,25 @@ import { DatabaseService } from '../../servicios/conexiones';
   templateUrl: './catalogo.html',
 })
 export class Catalogo implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
   instanciasInternas: any[] = [];
   instanciasExternas: any[] = [];
-  programasInternas: any[] = [];
-  programasExternas: any[] = [];
+  programasInternas: Programa[] = [];
+  programasExternas: Programa[] = [];
 
   instanciasFiltradas: any[] = [];
-
-  programas: any[] = [];           // programas del tipo elegido (Interno/Externo)
-  programasFiltrados: any[] = [];
-  programasMuestra: any[] = [];  // programas de la instancia elegida
+  programas: Programa[] = [];
+  programasFiltrados: Programa[] = [];
+  programasMuestra: Programa[] = [];
   instancia: any = null;
   programaActivo = 0;
 
   tipoSeleccionado = 'Interno';
   tiposDisponibles: string[] = [];
+  actividadSeleccionada = '';
+  cargando = true;
   tipoAlerta: 'warning' | 'success' | 'danger' = 'warning';
-  mensajeError: string = '';
-
+  mensajeError = '';
 
   constructor(private dbService: DatabaseService) { }
 
@@ -36,23 +66,29 @@ export class Catalogo implements OnInit {
   }
 
   obtenerDatos() {
-    this.cargar(this.dbService.getInstancias('internas'), (r) => (this.instanciasInternas = r));
-    this.cargar(this.dbService.getInstancias('externas'), (r) => (this.instanciasExternas = r));
-    this.cargar(this.dbService.getProgramas('internas'), (r) => (this.programasInternas = r));
-    this.cargar(this.dbService.getProgramas('externas'), (r) => (this.programasExternas = r));
-  }
+    // Una falla parcial no tumba todo: esa lista queda vacía y se avisa
+    const seguro = (obs: any, nombre: string) =>
+      obs.pipe(
+        catchError((err: any) => {
+          this.tipoAlerta = 'danger';
+          this.mensajeError = `Error al cargar ${nombre}: ${err?.message ?? 'desconocido'}`;
+          return of([]);
+        })
+      );
 
-  // Evita repetir los 4 subscribe iguales
-  private cargar(obs: any, asignar: (res: any[]) => void) {
-    obs.subscribe({
-      next: (res: any) => {
-        asignar(res);
-        this.actualizarVista(); // se recalcula cada vez que llega algo
-      },
-      error: (err: any) => {
-        this.tipoAlerta = 'danger';
-        this.mensajeError = err.message || 'Error crítico en el clúster de base de datos.';
-      },
+    forkJoin({
+      instInt: seguro(this.dbService.getInstancias('internas'), 'instancias internas'),
+      instExt: seguro(this.dbService.getInstancias('externas'), 'instancias externas'),
+      progInt: seguro(this.dbService.getProgramas('internas'), 'programas internos'),
+      progExt: seguro(this.dbService.getProgramas('externas'), 'programas externos'),
+    }).subscribe((r: any) => {
+      this.instanciasInternas = r.instInt;
+      this.instanciasExternas = r.instExt;
+      this.programasInternas = r.progInt;
+      this.programasExternas = r.progExt;
+      this.cargando = false;
+      this.actualizarVista();
+      this.cdr.markForCheck();
     });
   }
 
@@ -61,7 +97,6 @@ export class Catalogo implements OnInit {
     this.actualizarVista();
   }
 
-  // Elige las listas según el tipo y selecciona la primera instancia
   private actualizarVista() {
     const interno = this.tipoSeleccionado === 'Interno';
     const instancias = interno ? this.instanciasInternas : this.instanciasExternas;
@@ -69,39 +104,44 @@ export class Catalogo implements OnInit {
     this.instanciasFiltradas = [...instancias].sort((a, b) =>
       String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' })
     );
-
     this.programas = interno ? this.programasInternas : this.programasExternas;
     this.seleccionarInstancia(this.instanciasFiltradas[0]?.nombre ?? '');
   }
 
-  // El <option> manda i.nombre, así que se busca por nombre (no por id)
   seleccionarInstancia(nombre: string) {
+    this.instancia =
+      this.instanciasFiltradas.find((i) => String(i.nombre) === String(nombre)) ?? null;
 
-    this.instancia = this.instanciasFiltradas.find((i) => String(i.nombre) === String(nombre)) ?? null;
-
+    // Se enlaza por id, no por nombre
     this.programasFiltrados = this.instancia
-      ? this.programas.filter((p) => String(p.instancia) === String(this.instancia.nombre))
+      ? this.programas.filter((p) => String(p.instancia_id) === String(this.instancia.id))
       : [];
-    this.tiposDisponibles = [...new Set(this.programasFiltrados.map(p => p.tipo_actividad))];
+
+    // Solo tipos de actividad que tengan programas vigentes
+    const vigentes = this.programasFiltrados.filter((p) => this.esVigente(p));
+    this.tiposDisponibles = [...new Set(vigentes.map((p) => p.tipo_actividad))];
     this.seleccionarActividad(this.tiposDisponibles[0] ?? '');
-    this.programaActivo = 0;
-
   }
+
   seleccionarActividad(tipo: string) {
-    const fechaActual = new Date();
-    let unDiaEnMilisegundos = 24 * 60 * 60 * 1000;
-
-    let programasporFecha = this.programasFiltrados.filter((p) => {
-      let fechaFin = new Date(p.fecha_final ? p.fecha_final : fechaActual);
-      // Sumamos un día usando milisegundos para evitar problemas con cambios de mes/año
-      let fechaConUnDiaMas = new Date(fechaFin.getTime() + unDiaEnMilisegundos);
-
-      return fechaConUnDiaMas >= fechaActual;
-    });
-
-    this.programasMuestra = programasporFecha.filter((p) => p.tipo_actividad === tipo);
+    this.actividadSeleccionada = tipo;
+    this.programaActivo = 0; // siempre se reinicia
+    this.programasMuestra = this.programasFiltrados.filter(
+      (p) => p.tipo_actividad === tipo && this.esVigente(p)
+    );
   }
 
+  // "09/03/2027" -> 9 de marzo de 2027 (formato DD/MM/YYYY), al final del día
+  private parseFecha(f?: string | null): Date | null {
+    if (!f) return null;
+    const [d, m, y] = f.split('/').map(Number);
+    if (!d || !m || !y) return null;
+    return new Date(y, m - 1, d, 23, 59, 59);
+  }
 
-
+  // Sin fecha de término = indefinido = vigente
+  private esVigente(p: Programa): boolean {
+    const fin = this.parseFecha(p.fecha_termino);
+    return !fin || fin >= new Date();
+  }
 }

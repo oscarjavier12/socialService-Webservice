@@ -1,6 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { AuthService } from '../../servicios/auth';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -12,8 +13,12 @@ import { filter } from 'rxjs';
 export class DashboardLayout implements OnInit {
   seccionSeleccionada = signal<string>('programas');
   tipoSeleccionado = signal<string>('Interno');
-  mostrarFiltros = signal<boolean>(true); // 👈 nueva
-
+  mostrarFiltros = signal<boolean>(true);
+  private auth = inject(AuthService);
+  salir(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
   constructor(private router: Router) { }
 
   ngOnInit(): void {
@@ -28,9 +33,8 @@ export class DashboardLayout implements OnInit {
     const segmentos = tree.root.children['primary']?.segments ?? [];
     const primero = segmentos[0]?.path ?? '';
 
-    // 👇 Oculta la barra en las pantallas de "agregar-..."
-    this.mostrarFiltros.set(!primero.startsWith('agregar-'));
-
+    // Oculta la barra en las pantallas de "agregar-..." y "editar-..."
+    this.mostrarFiltros.set(!primero.startsWith('agregar-') && !primero.startsWith('editar-'));
     // Solo sincroniza sección/tipo cuando la barra es visible
     // (en /agregar-programas/internas el último segmento es "internas", no una sección)
     if (this.mostrarFiltros()) {

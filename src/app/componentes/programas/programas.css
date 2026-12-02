@@ -39,39 +39,79 @@
 
 /* ---------- TABLA ---------- */
 .tabla-wrapper {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: 72vh;
 }
 
 .tabla {
-    width: 100%;
-    min-width: 900px;
-    border-collapse: collapse;
-    border: 2px solid #000;
+    table-layout: fixed;
+    width: 3790px;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-top: 2px solid #000;
+    border-left: 2px solid #000;
 }
 
 .tabla th,
 .tabla td {
-    border: 2px solid #000;
+    border-right: 2px solid #000;
+    border-bottom: 2px solid #000;
     text-align: center;
     vertical-align: middle;
     padding: 10px 12px;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
     color: #111;
+    white-space: normal;
+    /* el texto baja de línea, como en tu imagen */
+    overflow-wrap: anywhere;
+    /* correos o claves largas no desbordan */
 }
 
 .tabla th {
     background: #cfe2f3;
     font-weight: 700;
     height: 44px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 
 .tabla td {
     height: 48px;
+    background: #fff;
+}
+
+/* Objetivo e impacto social se leen mejor alineados a la izquierda */
+.tabla td.texto-largo {
+    text-align: left;
+}
+
+/* Columna "Acción" fija a la derecha */
+.tabla .col-fija {
+    position: sticky;
+    right: 0;
+}
+
+.tabla th.col-fija {
+    z-index: 3;
+}
+
+.tabla td.col-fija {
+    z-index: 1;
+}
+
+/* Programa cuya fecha de término ya pasó */
+.fila-vencida td,
+.fila-vencida td.col-fija {
+    background: #fecaca;
+    color: #7f1d1d;
 }
 
 /* Fila marcada para eliminar */
-.fila-eliminar td {
+.fila-eliminar td,
+.fila-eliminar td.col-fija {
     background: #dc2626;
 }
 
@@ -178,6 +218,12 @@
 .btn-no:hover {
     background: #d62828;
     color: #fff;
+}
+
+.btn-si:disabled,
+.btn-no:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 @media (max-width: 1100px) {

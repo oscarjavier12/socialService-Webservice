@@ -6,9 +6,12 @@ import { Programas } from './componentes/programas/programas';
 import { Instancias } from './componentes/instancias/instancias';
 import { AgregarProgramas } from './componentes/programas/agregar-programas/agregar-programas';
 import { AgregarInstancias } from './componentes/instancias/agregar-instancias/agregar-instancias';
+import { Login } from './componentes/login/login';
+import { authGuard } from './servicios/auth.guard';
 
 
 export const routes: Routes = [
+    { path: 'login', component: Login },
     // Ruta por defecto: catálogo público
     {
         path: '',
@@ -21,6 +24,7 @@ export const routes: Routes = [
     {
         path: '',
         component: DashboardLayout,
+        canActivate: [authGuard], 
         children: [
             { path: '', redirectTo: 'programas', pathMatch: 'full' },
             { path: 'programas', component: Programas },

@@ -34,7 +34,16 @@ export class AgregarProgramas implements OnInit {
   idEdicion: string | null = null;
   private programaOriginal: any = null;
 
-  tiposActividad = ['Apoyo Administrativo', 'Apoyo Técnico', 'Apoyo a la Comunidad', 'Investigación', 'Otro'];
+  tiposActividad = [
+    'Apoyo a la Investigación',
+    'Cuidado al Medio Ambiente',
+    'Desarrollo Comunitario',
+    'Mantenimiento de Equipo e Instalaciones',
+    'Elaboración de Proyectos',
+    'Apoyo Administrativo',
+    'Apoyo a Laboratorio',
+    'Otra'
+  ];
 
   // En mayúsculas, como se guardan en la base de datos
   carrerasDisponibles = [
@@ -88,7 +97,7 @@ export class AgregarProgramas implements OnInit {
       beneficiariosIndirectos: [0, [Validators.required, Validators.min(0)]],
       fechaSolicitud: ['', Validators.required],
       fechaInicio: ['', Validators.required],
-      fechaTermino: ['', Validators.required],
+      fechaTermino: [''],
     });
   }
 
