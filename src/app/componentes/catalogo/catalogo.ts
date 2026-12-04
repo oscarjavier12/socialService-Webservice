@@ -40,6 +40,7 @@ interface Programa {
 })
 export class Catalogo implements OnInit {
   private cdr = inject(ChangeDetectorRef);
+   private meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   instanciasInternas: any[] = [];
   instanciasExternas: any[] = [];
   programasInternas: Programa[] = [];
@@ -144,4 +145,14 @@ export class Catalogo implements OnInit {
     const fin = this.parseFecha(p.fecha_termino);
     return !fin || fin >= new Date();
   }
+
+ 
+
+// "15/09/2026" -> "15 de septiembre del 2026"
+fechaLarga(f?: string | null): string {
+  if (!f) return '—';
+  const [d, m, y] = f.split('/').map(Number);
+  if (!d || !m || !y) return f;
+  return `${d} de ${this.meses[m - 1]} del ${y}`;
+}
 }

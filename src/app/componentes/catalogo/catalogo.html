@@ -82,24 +82,24 @@
         <div class="programas">
             @for (p of programasMuestra; track p._id; let idx = $index) {
             <article class="tarjeta" role="button" tabindex="0" [class.activa]="idx === programaActivo"
-                [attr.aria-pressed]="idx === programaActivo" (click)="programaActivo = idx"
-                (keydown.enter)="programaActivo = idx" (keydown.space)="programaActivo = idx; $event.preventDefault()">
+    [attr.aria-pressed]="idx === programaActivo" (click)="programaActivo = idx"
+    (keydown.enter)="programaActivo = idx" (keydown.space)="programaActivo = idx; $event.preventDefault()">
 
-                <span class="etiqueta">Clave:</span>
-                <div class="dato dato-clave">{{ p.clave }}</div>
+    <span class="etiqueta">Clave:</span>
+    <div class="dato dato-clave">{{ p.clave }}</div>
 
-                <span class="etiqueta">Nombre del programa:</span>
-                <div class="dato dato-nombre">{{ p.nombre }}</div>
+    <span class="etiqueta">Nombre del programa:</span>
+    <div class="dato dato-nombre">{{ p.nombre }}</div>
 
-                <span class="etiqueta">Responsable del programa:</span>
-                <div class="dato">{{ p.responsable?.nombre ?? 'No especificado' }}</div>
+    <span class="etiqueta">Responsable del programa:</span>
+    <div class="dato">{{ p.responsable?.nombre ?? 'No especificado' }}</div>
 
-                <span class="etiqueta">Inicio del programa:</span>
-                <div class="dato">{{ p.fecha_inicio || '—' }}</div>
+    <span class="etiqueta">Inicio del programa:</span>
+    <div class="dato">{{ fechaLarga(p.fecha_inicio) }}</div>
 
-                <span class="etiqueta">Término del programa:</span>
-                <div class="dato">{{ p.fecha_termino || 'Indefinido' }}</div>
-            </article>
+    <span class="etiqueta">Término del programa:</span>
+    <div class="dato">{{ p.fecha_termino ? fechaLarga(p.fecha_termino) : 'Indefinido' }}</div>
+</article>
             }
         </div>
     </section>
