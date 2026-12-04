@@ -9,7 +9,7 @@ type Origen = 'internas' | 'externas';
     providedIn: 'root'
 })
 export class DatabaseService {
-    private baseUrl = 'http://localhost:8080/';
+    private baseUrl = 'https://api.mireparto.online/';
     private cacheInstancias = new Map<Origen, Observable<any[]>>();
     private cacheProgramas = new Map<Origen, Observable<any[]>>();
 

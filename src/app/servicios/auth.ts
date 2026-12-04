@@ -7,7 +7,7 @@ import { Observable, tap } from 'rxjs';
 export class AuthService {
   private http = inject(HttpClient);
   private esBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private baseUrl = 'http://localhost:8080/';
+  private baseUrl = 'https://api.mireparto.online/';
   private clave = 'token';
 
   login(correo: string, password: string): Observable<{ token: string }> {
