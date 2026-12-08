@@ -24,8 +24,10 @@ export class AgregarInstancias implements OnInit {
   private db = inject(DatabaseService);
 
   origen: Origen = 'internas';
-  guardando = false;
-  errorServidor = '';
+  // agregar-programas.ts y agregar-instancias.ts
+guardando = signal(false);
+errorServidor = signal('');
+// import { Component, OnInit, inject, signal } from '@angular/core';
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
@@ -99,7 +101,7 @@ export class AgregarInstancias implements OnInit {
       next: (lista: any[]) => {
         const inst = lista.find(x => this.idDe(x) === id);
         if (!inst) {
-          this.errorServidor = 'No se encontró la instancia';
+          this.errorServidor.set('Ya existe un programa con esa clave');
           return;
         }
         // patchValue también llena los campos deshabilitados (rfc y domicilio internos)
@@ -112,18 +114,18 @@ export class AgregarInstancias implements OnInit {
           correo: inst.correo ?? '',
         });
       },
-      error: () => (this.errorServidor = 'No se pudo cargar la instancia'),
+      error: () => (this.errorServidor.set('No se pudo cargar la base de datos ');),
     });
   }
 
   guardar(): void {
-    this.errorServidor = '';
+    this.errorServidor.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.guardando = true;
-
+    
+    this.guardando.set(true);
     // getRawValue incluye rfc y domicilio aunque estén deshabilitados
     const datos = this.form.getRawValue();
     if (!this.esInterno) datos.rfc = datos.rfc.toUpperCase();
@@ -149,13 +151,13 @@ export class AgregarInstancias implements OnInit {
   }
 
   private mostrarError(err: any): void {
-    this.guardando = false;
+    this.guardando.set(false);
     if (err?.status === 409) {
-      this.errorServidor = 'Ya existe una instancia con ese nombre';
+      this.errorServidor.set('Ya existe un programa con esa clave');
     } else {
-      this.errorServidor = this.idEdicion
+      this.errorServidor.set(this.idEdicion
         ? 'No se pudo actualizar la instancia'
-        : 'No se pudo guardar la instancia';
+        : 'No se pudo guardar la instancia');
     }
   }
 

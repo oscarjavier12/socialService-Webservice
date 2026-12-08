@@ -40,6 +40,11 @@ export class Instancias implements OnInit {
       this.instanciaAEliminar.set(null);
       this.obtenerDatos();
     });
+    // en ngOnInit
+    interval(20000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.obtenerDatos(true));
+    fromEvent(document, 'visibilitychange').pipe(
+      filter(() => !document.hidden), takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => this.obtenerDatos(true));
   }
 
   obtenerDatos(): void {
