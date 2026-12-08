@@ -31,11 +31,6 @@ export class Programas implements OnInit {
       this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
       this.programaAEliminar.set(null); // cierra el modal al cambiar de tipo
       this.obtenerDatos();
-      // en ngOnInit
-      interval(20000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.obtenerDatos(true));
-      fromEvent(document, 'visibilitychange').pipe(
-        filter(() => !document.hidden), takeUntilDestroyed(this.destroyRef)
-      ).subscribe(() => this.obtenerDatos(true));
     });
 
     // Precarga: cuando abras "Agregar nuevo", las instancias ya estarán en caché

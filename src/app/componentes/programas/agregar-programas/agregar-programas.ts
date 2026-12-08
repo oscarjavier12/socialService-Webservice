@@ -110,7 +110,7 @@ export class AgregarProgramas implements OnInit {
         this.cargandoInstancias = false;
       },
       error: () => {
-        this.errorServidor.set('Ya existe un programa con esa clave');
+        this.errorServidor = 'No se pudieron cargar las instancias';
         this.cargandoInstancias = false;
       }
     });
@@ -128,7 +128,7 @@ export class AgregarProgramas implements OnInit {
       next: (lista: any[]) => {
         const p = lista.find(x => this.idDe(x) === id);
         if (!p) {
-          
+          this.errorServidor = 'No se encontró el programa';
           return;
         }
         this.programaOriginal = p;
@@ -153,7 +153,7 @@ export class AgregarProgramas implements OnInit {
           fechaTermino: this.fechaAIso(p.fecha_termino),
         });
       },
-      error: () => this.errorServidor.set('No se pudo cargar la base de datos');
+      error: () => this.errorServidor = 'No se pudo cargar el programa'
     });
   }
 
@@ -231,12 +231,12 @@ export class AgregarProgramas implements OnInit {
   }
 
   guardar() {
-    this.errorServidor.set('');
+    this.errorServidor = '';
     if (this.form.invalid || this.form.pending) {
       this.form.markAllAsTouched();
       return;
     }
-    this.guardando.set(true);
+    this.guardando = true;
 
     const payload = this.construirPayload();
     const peticion = this.idEdicion
@@ -246,9 +246,9 @@ export class AgregarProgramas implements OnInit {
     peticion.subscribe({
       next: () => this.volverAlListado(),
       error: (err) => {
-        this.guardando.set(false);
+        this.guardando = false;
         if (err?.status === 409) {
-          this.errorServidor.set('Ya existe un programa con esa clave');
+          this.errorServidor = 'Ya existe un programa con esa clave';
         } else {
           this.errorServidor = this.idEdicion
             ? 'No se pudo actualizar el programa'

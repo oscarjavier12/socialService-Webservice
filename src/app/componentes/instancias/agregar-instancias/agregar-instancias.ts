@@ -24,10 +24,8 @@ export class AgregarInstancias implements OnInit {
   private db = inject(DatabaseService);
 
   origen: Origen = 'internas';
-  // agregar-programas.ts y agregar-instancias.ts
-guardando = signal(false);
-errorServidor = signal('');
-// import { Component, OnInit, inject, signal } from '@angular/core';
+  guardando = false;
+  errorServidor = '';
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
@@ -101,7 +99,7 @@ errorServidor = signal('');
       next: (lista: any[]) => {
         const inst = lista.find(x => this.idDe(x) === id);
         if (!inst) {
-          this.errorServidor.set('Ya existe un programa con esa clave');
+          this.errorServidor = 'No se encontró la instancia';
           return;
         }
         // patchValue también llena los campos deshabilitados (rfc y domicilio internos)
@@ -114,18 +112,18 @@ errorServidor = signal('');
           correo: inst.correo ?? '',
         });
       },
-      error: () => (this.errorServidor.set('No se pudo cargar la base de datos ');),
+      error: () => (this.errorServidor = 'No se pudo cargar la instancia'),
     });
   }
 
   guardar(): void {
-    this.errorServidor.set('');
+    this.errorServidor = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    
-    this.guardando.set(true);
+    this.guardando = true;
+
     // getRawValue incluye rfc y domicilio aunque estén deshabilitados
     const datos = this.form.getRawValue();
     if (!this.esInterno) datos.rfc = datos.rfc.toUpperCase();
@@ -151,13 +149,13 @@ errorServidor = signal('');
   }
 
   private mostrarError(err: any): void {
-    this.guardando.set(false);
+    this.guardando = false;
     if (err?.status === 409) {
-      this.errorServidor.set('Ya existe un programa con esa clave');
+      this.errorServidor = 'Ya existe una instancia con ese nombre';
     } else {
-      this.errorServidor.set(this.idEdicion
+      this.errorServidor = this.idEdicion
         ? 'No se pudo actualizar la instancia'
-        : 'No se pudo guardar la instancia');
+        : 'No se pudo guardar la instancia';
     }
   }
 

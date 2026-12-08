@@ -1,14 +1,14 @@
 <main class="fondo">
     <div class="tarjeta">
         <section class="panel-izq">
-            <div class="logos">
-                <img src="TecNM_logo.png" alt="Tecnológico Nacional de México" />
-                <img src="itvo.ico" alt="Instituto Tecnológico del Valle de Oaxaca" />
-            </div>
-            <p class="acceso">ACCESO INSTITUCIONAL</p>
-            <h1>SITVOGEST</h1>
-            <p class="descripcion">SISTEMA DEL INSTITUTO TECNOLÓGICO DEL VALLE DE OAXACA DE GESTIÓN TECNOLÓGICA</p>
-        </section>
+    <div class="logos">
+        <img src="TecNM_logo.png" alt="Tecnológico Nacional de México" />
+        <img src="itvo.ico" alt="Instituto Tecnológico del Valle de Oaxaca" />
+    </div>
+    <p class="acceso">ACCESO INSTITUCIONAL</p>
+    <h1>SITVOGEST</h1>
+    <p class="descripcion">SISTEMA DEL INSTITUTO TECNOLÓGICO DEL VALLE DE OAXACA DE GESTIÓN TECNOLÓGICA</p>
+</section>
 
         <section class="panel-der">
             <h2>Iniciar Sesión</h2>
@@ -16,9 +16,9 @@
             <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
                 <label for="correo">CORREO</label>
                 <label for="correo">USUARIO</label>
-                <input id="correo" type="email" formControlName="correo" autocomplete="username"
-                    placeholder="correo@institucional.mx"
-                    [class.invalido]="form.controls.correo.invalid && form.controls.correo.touched" />
+<input id="correo" type="email" formControlName="correo" autocomplete="username"
+    placeholder="correo@institucional.mx"
+    [class.invalido]="form.controls.correo.invalid && form.controls.correo.touched" />
                 <label for="password">CONTRASEÑA</label>
                 <input id="password" type="password" formControlName="password" autocomplete="current-password"
                     placeholder="Contraseña"
