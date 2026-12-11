@@ -1,4 +1,7 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, PLATFORM_ID, signal, computed, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent, interval } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../servicios/conexiones';
 
@@ -12,6 +15,8 @@ export class Programas implements OnInit {
   private router = inject(Router);
   private dbService = inject(DatabaseService);
   private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
+  private esBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   programasInternos = signal<any[]>([]);
   programasExternos = signal<any[]>([]);
@@ -36,14 +41,16 @@ export class Programas implements OnInit {
     // Precarga: cuando abras "Agregar nuevo", las instancias ya estarán en caché
     this.dbService.getInstancias('internas').subscribe({ error: () => { } });
     this.dbService.getInstancias('externas').subscribe({ error: () => { } });
+
+    this.iniciarRefrescoAutomatico();
   }
 
   private get origen(): 'internas' | 'externas' {
     return this.tipoActual() === 'Externo' ? 'externas' : 'internas';
   }
 
-  obtenerDatos(): void {
-    this.dbService.getProgramas(this.origen).subscribe({
+  obtenerDatos(forzar = false): void {
+    this.dbService.getProgramas(this.origen, forzar).subscribe({
       next: (res) => {
         if (this.origen === 'externas') this.programasExternos.set(res);
         else this.programasInternos.set(res);
@@ -62,6 +69,19 @@ export class Programas implements OnInit {
   formatCarreras(c: any): string {
     if (!c) return '—';
     return Array.isArray(c) ? c.join(', ') : c;
+  }
+
+  // Refresca cada 20 s y al volver a la pestaña, para ver lo que agregan otros
+  private iniciarRefrescoAutomatico(): void {
+    if (!this.esBrowser) return; // no durante SSR / prerender
+    interval(20000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!document.hidden && !this.eliminando()) this.obtenerDatos(true);
+      });
+    fromEvent(document, 'visibilitychange')
+      .pipe(filter(() => !document.hidden), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.obtenerDatos(true));
   }
 
   agregar(): void {

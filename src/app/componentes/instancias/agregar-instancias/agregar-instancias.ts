@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../../servicios/conexiones';
@@ -24,8 +24,8 @@ export class AgregarInstancias implements OnInit {
   private db = inject(DatabaseService);
 
   origen: Origen = 'internas';
-  guardando = false;
-  errorServidor = '';
+  guardando = signal(false);
+  errorServidor = signal('');
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
@@ -99,7 +99,7 @@ export class AgregarInstancias implements OnInit {
       next: (lista: any[]) => {
         const inst = lista.find(x => this.idDe(x) === id);
         if (!inst) {
-          this.errorServidor = 'No se encontró la instancia';
+          this.errorServidor.set('No se encontró la instancia');
           return;
         }
         // patchValue también llena los campos deshabilitados (rfc y domicilio internos)
@@ -112,17 +112,17 @@ export class AgregarInstancias implements OnInit {
           correo: inst.correo ?? '',
         });
       },
-      error: () => (this.errorServidor = 'No se pudo cargar la instancia'),
+      error: () => this.errorServidor.set('No se pudo cargar la instancia'),
     });
   }
 
   guardar(): void {
-    this.errorServidor = '';
+    this.errorServidor.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.guardando = true;
+    this.guardando.set(true);
 
     // getRawValue incluye rfc y domicilio aunque estén deshabilitados
     const datos = this.form.getRawValue();
@@ -138,7 +138,8 @@ export class AgregarInstancias implements OnInit {
     }
 
     // AGREGAR: calcula el siguiente id consecutivo
-    this.db.getInstancias(this.origen).pipe(
+    // forzar = true: usa la lista más reciente para calcular el consecutivo
+    this.db.getInstancias(this.origen, true).pipe(
       switchMap((lista: any[]) =>
         this.db.agregarInstancia(this.origen, { ...datos, id: this.siguienteId(lista) })
       )
@@ -149,13 +150,15 @@ export class AgregarInstancias implements OnInit {
   }
 
   private mostrarError(err: any): void {
-    this.guardando = false;
+    this.guardando.set(false);
     if (err?.status === 409) {
-      this.errorServidor = 'Ya existe una instancia con ese nombre';
+      this.errorServidor.set('Ya existe una instancia con ese nombre');
     } else {
-      this.errorServidor = this.idEdicion
-        ? 'No se pudo actualizar la instancia'
-        : 'No se pudo guardar la instancia';
+      this.errorServidor.set(
+        this.idEdicion
+          ? 'No se pudo actualizar la instancia'
+          : 'No se pudo guardar la instancia'
+      );
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl, AsyncValidatorFn, FormBuilder, ReactiveFormsModule,
   ValidationErrors, Validators
@@ -26,8 +26,8 @@ export class AgregarProgramas implements OnInit {
   origen: Origen = 'internas';
   instancias: any[] = [];
   cargandoInstancias = true;
-  guardando = false;
-  errorServidor = '';
+  guardando = signal(false);
+  errorServidor = signal('');
   archivoPdf: File | null = null;
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
@@ -110,7 +110,7 @@ export class AgregarProgramas implements OnInit {
         this.cargandoInstancias = false;
       },
       error: () => {
-        this.errorServidor = 'No se pudieron cargar las instancias';
+        this.errorServidor.set('No se pudieron cargar las instancias');
         this.cargandoInstancias = false;
       }
     });
@@ -128,7 +128,7 @@ export class AgregarProgramas implements OnInit {
       next: (lista: any[]) => {
         const p = lista.find(x => this.idDe(x) === id);
         if (!p) {
-          this.errorServidor = 'No se encontró el programa';
+          this.errorServidor.set('No se encontró el programa');
           return;
         }
         this.programaOriginal = p;
@@ -153,7 +153,7 @@ export class AgregarProgramas implements OnInit {
           fechaTermino: this.fechaAIso(p.fecha_termino),
         });
       },
-      error: () => this.errorServidor = 'No se pudo cargar el programa'
+      error: () => this.errorServidor.set('No se pudo cargar el programa')
     });
   }
 
@@ -162,7 +162,7 @@ export class AgregarProgramas implements OnInit {
       const valor = (control.value ?? '').toString().trim().toLowerCase();
       if (!valor) return of(null);
       return timer(400).pipe(
-        switchMap(() => this.db.getProgramas(this.origen)),
+        switchMap(() => this.db.getProgramas(this.origen, true)),
         map((programas: any[]) =>
           programas.some(p =>
             this.idDe(p) !== this.idEdicion && // ignora el propio programa al editar
@@ -231,12 +231,12 @@ export class AgregarProgramas implements OnInit {
   }
 
   guardar() {
-    this.errorServidor = '';
+    this.errorServidor.set('');
     if (this.form.invalid || this.form.pending) {
       this.form.markAllAsTouched();
       return;
     }
-    this.guardando = true;
+    this.guardando.set(true);
 
     const payload = this.construirPayload();
     const peticion = this.idEdicion
@@ -246,13 +246,15 @@ export class AgregarProgramas implements OnInit {
     peticion.subscribe({
       next: () => this.volverAlListado(),
       error: (err) => {
-        this.guardando = false;
+        this.guardando.set(false);
         if (err?.status === 409) {
-          this.errorServidor = 'Ya existe un programa con esa clave';
+          this.errorServidor.set('Ya existe un programa con esa clave');
         } else {
-          this.errorServidor = this.idEdicion
-            ? 'No se pudo actualizar el programa'
-            : 'No se pudo guardar el programa';
+          this.errorServidor.set(
+            this.idEdicion
+              ? 'No se pudo actualizar el programa'
+              : 'No se pudo guardar el programa'
+          );
         }
       }
     });

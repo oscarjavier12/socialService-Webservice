@@ -23,7 +23,8 @@ export class DatabaseService {
     }
 
     // ---------- INSTANCIAS ----------
-    getInstancias(origen: Origen): Observable<any[]> {
+    getInstancias(origen: Origen, forzar = false): Observable<any[]> {
+        if (forzar) this.cacheInstancias.delete(origen);
         if (!this.cacheInstancias.has(origen)) {
             const peticion = this.http
                 .get<any[]>(`${this.baseUrl}instancias_${origen}`)
@@ -65,7 +66,8 @@ export class DatabaseService {
     }
 
     // ---------- PROGRAMAS ----------
-    getProgramas(origen: Origen): Observable<any[]> {
+    getProgramas(origen: Origen, forzar = false): Observable<any[]> {
+        if (forzar) this.cacheProgramas.delete(origen);
         if (!this.cacheProgramas.has(origen)) {
             const peticion = this.http
                 .get<any[]>(`${this.baseUrl}programas_${origen}`)

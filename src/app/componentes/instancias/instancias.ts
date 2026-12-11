@@ -1,4 +1,7 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, PLATFORM_ID, signal, computed, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent, interval } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../servicios/conexiones';
 
@@ -10,6 +13,8 @@ import { DatabaseService } from '../../servicios/conexiones';
 })
 export class Instancias implements OnInit {
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  private esBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   instanciasInternas = signal<any[]>([]);
   instanciasExternas = signal<any[]>([]);
   tipoActual = signal<string>('Interno');
@@ -40,13 +45,15 @@ export class Instancias implements OnInit {
       this.instanciaAEliminar.set(null);
       this.obtenerDatos();
     });
+
+    this.iniciarRefrescoAutomatico();
   }
 
-  obtenerDatos(): void {
+  obtenerDatos(forzar = false): void {
     if (this.tipoActual() === 'Externo') {
-      this.cargar(this.dbService.getInstancias('externas'), (r) => this.instanciasExternas.set(r));
+      this.cargar(this.dbService.getInstancias('externas', forzar), (r) => this.instanciasExternas.set(r));
     } else {
-      this.cargar(this.dbService.getInstancias('internas'), (r) => this.instanciasInternas.set(r));
+      this.cargar(this.dbService.getInstancias('internas', forzar), (r) => this.instanciasInternas.set(r));
     }
   }
 
@@ -55,6 +62,19 @@ export class Instancias implements OnInit {
       next: (res: any) => asignar(res),
       error: (err: any) => console.error('Error al cargar instancias:', err),
     });
+  }
+
+  // Refresca cada 20 s y al volver a la pestaña, para ver lo que agregan otros
+  private iniciarRefrescoAutomatico(): void {
+    if (!this.esBrowser) return; // no durante SSR / prerender
+    interval(20000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!document.hidden && !this.instanciaAEliminar()) this.obtenerDatos(true);
+      });
+    fromEvent(document, 'visibilitychange')
+      .pipe(filter(() => !document.hidden), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.obtenerDatos(true));
   }
 
   agregar() {
