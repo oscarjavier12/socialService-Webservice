@@ -76,6 +76,7 @@
             <button class="btn-guardar" type="submit" [disabled]="guardando()">
                 {{ guardando() ? 'Guardando...' : (idEdicion ? 'Actualizar' : 'Guardar') }}
             </button>
+            <button class="btn-cancelar" type="button" (click)="cancelar()">Cancelar</button>
         </div>
     </form>
 </div>
