@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { DatabaseService } from '../../../servicios/conexiones';
-import { TextoEnriquecido } from '../../texto-enriquecido/texto-enriquecido';
+import { TextoEnriquecido } from '../../../utils/texto-enriquecido';
 
 type Origen = 'internas' | 'externas';
 type CampoFechaBD = 'fecha_solicitud' | 'fecha_inicio' | 'fecha_termino';

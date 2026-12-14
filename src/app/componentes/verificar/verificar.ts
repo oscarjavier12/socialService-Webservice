@@ -17,8 +17,10 @@ interface Constancia {
   selector: 'app-verificar',
   standalone: true,
   imports: [TextoFormato],
-  
+  templateUrl: './verificar.html',
+  styleUrl: './verificar.css'
 })
+
 export class Verificar implements OnInit {
   private route = inject(ActivatedRoute);
   private db = inject(DatabaseService);
