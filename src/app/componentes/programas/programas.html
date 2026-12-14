@@ -76,7 +76,8 @@
                     <td>{{ p.fecha_inicio }}</td>
                     <td>{{ p.fecha_termino??"Indefinido" }}</td>
                     <td>
-                        <button class="icono pdf" type="button" title="Ver PDF" (click)="verPdf(p)">
+                        <button class="icono pdf" type="button" [disabled]="!p.tiene_pdf"
+                            [title]="p.tiene_pdf ? 'Ver PDF' : 'Sin PDF'" (click)="verPdf(p)">
                             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
                                 stroke-width="1.5" stroke-linejoin="round">
                                 <path d="M6 2h8l5 5v15H6z" />

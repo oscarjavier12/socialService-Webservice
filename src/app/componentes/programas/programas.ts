@@ -95,7 +95,21 @@ export class Programas implements OnInit {
   }
 
   verPdf(programa: any): void {
-    console.log('Ver PDF', programa);
+    if (!programa.tiene_pdf) return;
+
+    // Se abre la pestaña de inmediato para que el navegador no la bloquee como popup
+    const ventana = window.open('', '_blank');
+    this.dbService.descargarPdf(this.origen, this.idDe(programa)).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (ventana) ventana.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        ventana?.close();
+        alert('No se pudo abrir el PDF');
+      }
+    });
   }
 
   // --- Eliminar con modal ---

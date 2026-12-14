@@ -17,8 +17,12 @@ export const serverRoutes: ServerRoute[] = [
     path: 'editar-instancias/:origen/:id',
     renderMode: RenderMode.Client,
   },
+  { 
+    path: 'verificar/:codigo', renderMode: RenderMode.Client 
+  },
   {
     path: '**',
     renderMode: RenderMode.Prerender // o RenderMode.Client para toda la app
-  }
+  },
+
 ];

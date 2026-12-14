@@ -7,11 +7,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { DatabaseService } from '../../../servicios/conexiones';
-import { TextoEnriquecido } from '../../../utils/texto-enriquecido';
+import { TextoEnriquecido } from '../../texto-enriquecido/texto-enriquecido';
 
 type Origen = 'internas' | 'externas';
 type CampoFechaBD = 'fecha_solicitud' | 'fecha_inicio' | 'fecha_termino';
 type CampoFecha = 'fechaSolicitud' | 'fechaInicio' | 'fechaTermino';
+type ResultadoGuardado = { id: string; pdfFallo: boolean; mensaje?: string };
+
+const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (igual que en el back)
 
 @Component({
   selector: 'app-agregar-programas',
@@ -32,6 +35,7 @@ export class AgregarProgramas implements OnInit {
   guardando = signal(false);
   errorServidor = signal('');
   archivoPdf: File | null = null;
+  errorPdf = signal('');
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
@@ -216,9 +220,29 @@ export class AgregarProgramas implements OnInit {
     ctrl.markAsTouched();
   }
 
+  // ¿El programa que se edita ya tiene un PDF guardado?
+  get tienePdfGuardado(): boolean {
+    return !!this.programaOriginal?.tiene_pdf;
+  }
+
   seleccionarPdf(event: Event) {
     const input = event.target as HTMLInputElement;
-    this.archivoPdf = input.files?.[0] ?? null;
+    const archivo = input.files?.[0] ?? null;
+    this.errorPdf.set('');
+
+    if (archivo && archivo.type !== 'application/pdf') {
+      this.errorPdf.set('Solo se permiten archivos PDF');
+      input.value = '';
+      this.archivoPdf = null;
+      return;
+    }
+    if (archivo && archivo.size > MAX_PDF_BYTES) {
+      this.errorPdf.set('El PDF no puede pesar más de 10 MB');
+      input.value = '';
+      this.archivoPdf = null;
+      return;
+    }
+    this.archivoPdf = archivo;
   }
 
   // "2026-09-04" -> "04/09/2026"
@@ -273,12 +297,39 @@ export class AgregarProgramas implements OnInit {
     this.guardando.set(true);
 
     const payload = this.construirPayload();
-    const peticion = this.idEdicion
+    const guardarPrograma = this.idEdicion
       ? this.db.actualizarPrograma(this.origen, this.idEdicion, payload)
       : this.db.agregarPrograma(this.origen, payload);
 
-    peticion.subscribe({
-      next: () => this.volverAlListado(),
+    guardarPrograma.pipe(
+      // 2º paso: si eligió un PDF, se sube cuando el programa ya existe
+      switchMap((resp: any): Observable<ResultadoGuardado> => {
+        const id = this.idEdicion ?? this.idDe(resp);
+        if (!this.archivoPdf) return of({ id, pdfFallo: false });
+
+        return this.db.subirPdf(this.origen, id, this.archivoPdf).pipe(
+          map((): ResultadoGuardado => ({ id, pdfFallo: false })),
+          catchError((err) => of<ResultadoGuardado>({
+            id,
+            pdfFallo: true,
+            mensaje: err?.status === 413
+              ? 'el archivo es demasiado grande'
+              : (err?.error?.message ?? 'error al subir el archivo')
+          }))
+        );
+      })
+    ).subscribe({
+      next: (r) => {
+        if (r.pdfFallo) {
+          // El programa SÍ se guardó. Pasamos a modo edición para que un reintento
+          // actualice el programa en vez de intentar crearlo otra vez.
+          this.idEdicion = r.id;
+          this.guardando.set(false);
+          this.errorServidor.set(`El programa se guardó, pero no se pudo subir el PDF (${r.mensaje}). Intenta de nuevo.`);
+          return;
+        }
+        this.volverAlListado();
+      },
       error: (err) => {
         this.guardando.set(false);
         if (err?.status === 409) {

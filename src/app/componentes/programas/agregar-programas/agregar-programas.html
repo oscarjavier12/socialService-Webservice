@@ -213,6 +213,10 @@
             <label for="pdf" class="btn-azul">Subir archivo</label>
             <input id="pdf" class="oculto" type="file" accept="application/pdf" (change)="seleccionarPdf($event)" />
             @if (archivoPdf) { <span class="nombre-archivo">{{ archivoPdf.name }}</span> }
+            @if (!archivoPdf && tienePdfGuardado) {
+            <span class="nombre-archivo">Ya tiene un PDF guardado (sube otro para reemplazarlo)</span>
+            }
+            @if (errorPdf()) { <small class="error">{{ errorPdf() }}</small> }
           </div>
         </div>
 
@@ -221,7 +225,6 @@
           <button class="btn-guardar" type="submit" [disabled]="guardando()">
             {{ guardando() ? 'Guardando...' : (idEdicion ? 'Actualizar' : 'Guardar') }}
           </button>
-          <button class="btn-cancelar" type="button" (click)="cancelar()">Cancelar</button>
         </div>
 
       </div>

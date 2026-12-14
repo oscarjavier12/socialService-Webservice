@@ -1,0 +1,65 @@
+<section class="tarjeta">
+    <h2>Verificación de documento</h2>
+
+    @if (estado() === 'cargando') {
+    <p>Consultando…</p>
+    }
+
+    @if (estado() === 'noexiste') {
+    <div class="aviso malo">
+        <strong>No se encontró este código.</strong>
+        <p>El documento no está registrado en SITVOGEST. Podría no ser auténtico.</p>
+    </div>
+    }
+
+    @if (estado() === 'error') {
+    <div class="aviso malo">
+        <strong>No se pudo consultar el servidor.</strong>
+        <p>Intenta de nuevo en unos minutos.</p>
+    </div>
+    }
+
+    @if (estado() === 'ok' && datos(); as d) {
+    @if (d.vigente) {
+    <div class="aviso bueno">
+        <strong>Documento registrado en SITVOGEST</strong>
+        <p>Este código corresponde a un documento vigente.</p>
+    </div>
+    } @else {
+    <div class="aviso medio">
+        <strong>Documento registrado, pero ya no está vigente</strong>
+        <p>Fue reemplazado o retirado el {{ formatear(d.fecha_baja) }}.</p>
+    </div>
+    }
+
+    <dl>
+        <dt>Fecha y hora de registro</dt>
+        <dd>{{ formatear(d.fecha_subida) }}</dd>
+        <dt>Programa</dt>
+        <dd><app-texto-formato [texto]="d.programa.nombre" /></dd>
+        <dt>Clave</dt>
+        <dd>{{ d.programa.clave }}</dd>
+        <dt>Instancia</dt>
+        <dd>{{ d.programa.instancia }}</dd>
+        <dt>Archivo</dt>
+        <dd>{{ d.nombre_archivo }}</dd>
+        <dt>Código</dt>
+        <dd class="mono">{{ d.codigo }}</dd>
+    </dl>
+
+    <h3>¿Tienes el archivo digital?</h3>
+    <p class="ayuda">Selecciónalo para comprobar que no ha sido modificado. El archivo no se sube a ningún servidor; la
+        comparación se hace en tu navegador.</p>
+    <input type="file" accept="application/pdf" (change)="comprobar($event)" />
+
+    @if (coincide() === true) {
+    <div class="aviso bueno">El archivo es idéntico al que se registró.</div>
+    }
+    @if (coincide() === false) {
+    <div class="aviso malo">El archivo NO coincide con el registrado: fue modificado o es otro documento.</div>
+    }
+
+    <p class="ayuda">Huella SHA-256 registrada:</p>
+    <p class="mono pequeno">{{ d.sha256 }}</p>
+    }
+</section>

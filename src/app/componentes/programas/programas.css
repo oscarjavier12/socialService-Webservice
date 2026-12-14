@@ -137,6 +137,11 @@
     transform: scale(1.15);
 }
 
+.icono:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
 .editar {
     color: #e8890c;
 }

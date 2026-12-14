@@ -107,4 +107,22 @@ export class DatabaseService {
                 this.manejarError('Error al eliminar el programa')
             );
     }
+    // ---------- PDF ----------
+    subirPdf(origen: Origen, id: string, archivo: File): Observable<any> {
+        const datos = new FormData();
+        datos.append('archivo', archivo);
+        return this.http
+            .post(`${this.baseUrl}programas_${origen}/${id}/pdf`, datos)
+            .pipe(
+                tap(() => this.cacheProgramas.delete(origen)),
+                this.manejarError('Error al subir el PDF')
+            );
+    }
+
+    descargarPdf(origen: Origen, id: string): Observable<Blob> {
+        return this.http.get(`${this.baseUrl}programas_${origen}/${id}/pdf`, { responseType: 'blob' });
+    }
+    verificarCodigo(codigo: string): Observable<any> {
+        return this.http.get(`${this.baseUrl}verificar/${codigo}`);
+    }
 }

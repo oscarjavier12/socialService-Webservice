@@ -8,6 +8,7 @@ import { AgregarProgramas } from './componentes/programas/agregar-programas/agre
 import { AgregarInstancias } from './componentes/instancias/agregar-instancias/agregar-instancias';
 import { Login } from './componentes/login/login';
 import { authGuard } from './servicios/auth.guard';
+import { Verificar } from './componentes/verificar/verificar';
 
 
 export const routes: Routes = [
@@ -18,6 +19,7 @@ export const routes: Routes = [
         component: PublicLayout,
         children: [
             { path: '', component: Catalogo },
+            { path: 'verificar/:codigo', component: Verificar },
         ]
     },
     // Layout del Dashboard directo en la raíz de las secciones
