@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, catchError, of } from 'rxjs';
 import { DatabaseService } from '../../servicios/conexiones';
+import { TextoFormato } from '../../utils/texto-formato';
 
 interface Responsable {
   id: string | null;
@@ -34,7 +35,7 @@ interface Programa {
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TextoFormato],
   styleUrl: './catalogo.css',
   templateUrl: './catalogo.html',
 })

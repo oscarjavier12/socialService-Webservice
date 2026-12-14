@@ -4,9 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, interval } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatabaseService } from '../../servicios/conexiones';
+import { TextoFormato } from '../../utils/texto-formato';
 
 @Component({
   standalone: true,
+  imports: [TextoFormato],
   selector: 'app-programas',
   styleUrl: './programas.css',
   templateUrl: './programas.html',

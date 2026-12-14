@@ -1,19 +1,22 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl, AsyncValidatorFn, FormBuilder, ReactiveFormsModule,
-  ValidationErrors, Validators
+  ValidationErrors, ValidatorFn, Validators
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { DatabaseService } from '../../../servicios/conexiones';
+import { TextoEnriquecido } from '../../../utils/texto-enriquecido';
 
 type Origen = 'internas' | 'externas';
+type CampoFechaBD = 'fecha_solicitud' | 'fecha_inicio' | 'fecha_termino';
+type CampoFecha = 'fechaSolicitud' | 'fechaInicio' | 'fechaTermino';
 
 @Component({
   selector: 'app-agregar-programas',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TextoEnriquecido],
   templateUrl: './agregar-programas.html',
   styleUrl: './agregar-programas.css'
 })
@@ -33,6 +36,15 @@ export class AgregarProgramas implements OnInit {
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
   private programaOriginal: any = null;
+
+  // Fecha de hoy "YYYY-MM-DD" con la hora LOCAL
+  // (toISOString() usa UTC y por la noche daría el día siguiente)
+  hoy = (() => {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  })();
 
   tiposActividad = [
     'Apoyo a la Investigación',
@@ -77,6 +89,12 @@ export class AgregarProgramas implements OnInit {
     return this.origen === 'internas' ? 'Interno' : 'Externo';
   }
 
+  // La fecha de término no puede ser antes del inicio (ni antes de hoy)
+  get minTermino(): string {
+    const ini = this.form.controls.fechaInicio.value;
+    return ini && ini > this.hoy ? ini : this.hoy;
+  }
+
   private crearForm() {
     return this.fb.nonNullable.group({
       clave: ['', [Validators.required], [this.claveUnica()]],
@@ -95,9 +113,9 @@ export class AgregarProgramas implements OnInit {
       compensacionEconomica: ['NO', Validators.required],
       beneficiariosDirectos: [0, [Validators.required, Validators.min(0)]],
       beneficiariosIndirectos: [0, [Validators.required, Validators.min(0)]],
-      fechaSolicitud: ['', Validators.required],
-      fechaInicio: ['', Validators.required],
-      fechaTermino: [''],
+      fechaSolicitud: ['', [Validators.required, this.noPasada('fecha_solicitud')]],
+      fechaInicio: ['', [Validators.required, this.noPasada('fecha_inicio')]],
+      fechaTermino: ['', [this.noPasada('fecha_termino')]],
     });
   }
 
@@ -173,6 +191,22 @@ export class AgregarProgramas implements OnInit {
         catchError(() => of(null))
       );
     };
+  }
+
+  // Rechaza fechas anteriores a hoy (el atributo [min] solo bloquea el calendario,
+  // no lo que se teclea). Al editar, permite conservar la fecha que ya tenía el programa.
+  private noPasada(campoBD: CampoFechaBD): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const valor = control.value as string;
+      if (!valor || valor >= this.hoy) return null;
+      const original = this.fechaAIso(this.programaOriginal?.[campoBD]);
+      return valor === original ? null : { fechaPasada: true };
+    };
+  }
+
+  fechaPasada(campo: CampoFecha): boolean {
+    const c = this.form.controls[campo];
+    return !!c.errors?.['fechaPasada'] && c.touched;
   }
 
   toggleCarrera(carrera: string, marcado: boolean) {

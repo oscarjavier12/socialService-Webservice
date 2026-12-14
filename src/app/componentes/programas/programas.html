@@ -62,8 +62,8 @@
                     <td>{{ p.nombre }}</td>
                     <td>{{ p.area }}</td>
                     <td>{{ formatCarreras(p.carreras_requeridas) }}</td>
-                    <td class="texto-largo">{{ p.objetivo }}</td>
-                    <td class="texto-largo">{{ p.impacto_social }}</td>
+                    <td class="texto-largo"><app-texto-formato [texto]="p.objetivo" /></td>
+                    <td class="texto-largo"><app-texto-formato [texto]="p.impacto_social" /></td>
                     <td>{{ p.responsable?.nombre ?? '—' }}</td>
                     <td>{{ p.responsable?.correo ?? '—' }}</td>
                     <td>{{ p.responsable?.telefono_contacto ?? '—' }}</td>
@@ -112,7 +112,7 @@
 
             </tbody>
         </table>
-        
+
     </div>
 
     <!-- Modal de confirmación -->

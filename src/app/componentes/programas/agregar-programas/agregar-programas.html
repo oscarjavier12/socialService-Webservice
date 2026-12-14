@@ -45,8 +45,7 @@
         <div class="fila">
           <label for="nombre">Nombre del programa</label>
           <div class="campo-wrap">
-            <input id="nombre" class="campo" type="text" formControlName="nombre"
-              [class.invalido]="invalido('nombre')" />
+            <app-texto-enriquecido inputId="nombre" formControlName="nombre" [invalido]="invalido('nombre')" />
             @if (invalido('nombre')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
@@ -91,8 +90,8 @@
         <div class="fila">
           <label for="objetivo">Objetivo del programa</label>
           <div class="campo-wrap">
-            <textarea id="objetivo" class="campo area" rows="2" formControlName="objetivo"
-              [class.invalido]="invalido('objetivo')"></textarea>
+            <app-texto-enriquecido inputId="objetivo" formControlName="objetivo" [multilinea]="true" [filas]="3"
+              [invalido]="invalido('objetivo')" />
             @if (invalido('objetivo')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
@@ -100,8 +99,8 @@
         <div class="fila">
           <label for="impactoSocial">Impacto social</label>
           <div class="campo-wrap">
-            <textarea id="impactoSocial" class="campo area" rows="2" formControlName="impactoSocial"
-              [class.invalido]="invalido('impactoSocial')"></textarea>
+            <app-texto-enriquecido inputId="impactoSocial" formControlName="impactoSocial" [multilinea]="true"
+              [filas]="3" [invalido]="invalido('impactoSocial')" />
             @if (invalido('impactoSocial')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
@@ -178,27 +177,33 @@
         <div class="fila">
           <label for="fSol">Fecha de solicitud</label>
           <div class="campo-wrap">
-            <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud"
+            <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud" [min]="hoy"
               [class.invalido]="invalido('fechaSolicitud')" />
-            @if (invalido('fechaSolicitud')) { <small class="error">Campo obligatorio</small> }
+            @if (fechaPasada('fechaSolicitud')) {
+            <small class="error">No puede ser una fecha anterior a hoy</small>
+            } @else if (invalido('fechaSolicitud')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
 
         <div class="fila">
           <label for="fIni">Fecha de inicio</label>
           <div class="campo-wrap">
-            <input id="fIni" class="campo" type="date" formControlName="fechaInicio"
+            <input id="fIni" class="campo" type="date" formControlName="fechaInicio" [min]="hoy"
               [class.invalido]="invalido('fechaInicio')" />
-            @if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
+            @if (fechaPasada('fechaInicio')) {
+            <small class="error">No puede ser una fecha anterior a hoy</small>
+            } @else if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
 
         <div class="fila">
           <label for="fTer">Fecha de término</label>
           <div class="campo-wrap">
-            <input id="fTer" class="campo" type="date" formControlName="fechaTermino"
+            <input id="fTer" class="campo" type="date" formControlName="fechaTermino" [min]="minTermino"
               [class.invalido]="invalido('fechaTermino')" />
-            @if (invalido('fechaTermino')) { <small class="error">Campo obligatorio</small> }
+            @if (fechaPasada('fechaTermino')) {
+            <small class="error">No puede ser una fecha anterior a hoy</small>
+            } @else if (invalido('fechaTermino')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
 
@@ -210,8 +215,6 @@
             @if (archivoPdf) { <span class="nombre-archivo">{{ archivoPdf.name }}</span> }
           </div>
         </div>
-
-
 
         <div class="acciones">
           @if (errorServidor()) { <p class="error-servidor">{{ errorServidor() }}</p> }
