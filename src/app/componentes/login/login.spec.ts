@@ -46,7 +46,7 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
-  it('redirige a /catalogo tras login cuando el rol es admin o usuario', () => {
+  it('redirige a /programas tras login cuando el rol es admin', () => {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const navSpy = vi.spyOn(router, 'navigateByUrl');
 
@@ -56,19 +56,19 @@ describe('Login', () => {
     const req = httpMock.expectOne('https://api.mireparto.online/auth/login');
     req.flush({ token: crearJwt({ exp, rol: 'admin' }) });
 
-    expect(navSpy).toHaveBeenCalledWith('/catalogo');
+    expect(navSpy).toHaveBeenCalledWith('/programas');
   });
 
-  it('redirige a /programas tras login cuando el rol es distinto de admin y usuario', () => {
+  it('redirige a /catalogo tras login cuando el rol no es admin', () => {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const navSpy = vi.spyOn(router, 'navigateByUrl');
 
-    component.form.setValue({ correo: 'otro@itvo.mx', password: 'secret' });
+    component.form.setValue({ correo: 'user@itvo.mx', password: 'secret' });
     component.entrar();
 
     const req = httpMock.expectOne('https://api.mireparto.online/auth/login');
-    req.flush({ token: crearJwt({ exp, rol: 'departamento' }) });
+    req.flush({ token: crearJwt({ exp, rol: 'usuario' }) });
 
-    expect(navSpy).toHaveBeenCalledWith('/programas');
+    expect(navSpy).toHaveBeenCalledWith('/catalogo');
   });
 });

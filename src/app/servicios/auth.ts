@@ -55,7 +55,8 @@ export class AuthService {
 
   rutaPorRol(): string {
     const r = (this.rol ?? '').trim().toLowerCase();
-    return r === 'admin' || r === 'usuario' ? '/catalogo' : '/programas';
+    // admin -> panel de gestión; usuario (o cualquier otro rol) -> catálogo
+    return r === 'admin' ? '/programas' : '/catalogo';
   }
 
   // Hay token y no ha expirado

@@ -31,24 +31,27 @@ describe('AuthService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('manda a /catalogo cuando el rol en el token es admin o usuario', () => {
+  it('manda a /programas cuando el rol en el token es admin', () => {
     const exp = Math.floor(Date.now() / 1000) + 3600;
 
     sessionStorage.setItem('token', crearJwt({ exp, rol: 'admin' }));
-    expect(service.rutaPorRol()).toBe('/catalogo');
+    expect(service.rutaPorRol()).toBe('/programas');
 
-    sessionStorage.setItem('token', crearJwt({ exp, role: 'Usuario' }));
-    expect(service.rutaPorRol()).toBe('/catalogo');
+    sessionStorage.setItem('token', crearJwt({ exp, role: 'Admin' }));
+    expect(service.rutaPorRol()).toBe('/programas');
   });
 
-  it('manda a /programas cuando el rol es distinto o no viene', () => {
+  it('manda a /catalogo cuando el rol es usuario, distinto o no viene', () => {
     const exp = Math.floor(Date.now() / 1000) + 3600;
 
+    sessionStorage.setItem('token', crearJwt({ exp, rol: 'usuario' }));
+    expect(service.rutaPorRol()).toBe('/catalogo');
+
     sessionStorage.setItem('token', crearJwt({ exp, rol: 'coordinador' }));
-    expect(service.rutaPorRol()).toBe('/programas');
+    expect(service.rutaPorRol()).toBe('/catalogo');
 
     sessionStorage.setItem('token', crearJwt({ exp }));
-    expect(service.rutaPorRol()).toBe('/programas');
+    expect(service.rutaPorRol()).toBe('/catalogo');
   });
 
   it('guarda y limpia el rol si viene en la respuesta del login', () => {
