@@ -192,3 +192,51 @@ small {
         padding-top: 0;
     }
 }
+
+/* Vista previa del PDF y botones de giro */
+.vista-pdf {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.vista-pdf.sin-vista {
+    display: none;
+}
+
+.vista-pdf canvas {
+    border: 1px solid #8a8fa8;
+    border-radius: 4px;
+    background: #fff;
+    max-width: 100%;
+}
+
+.vista-botones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-girar {
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 1.5px solid #1d4b9b;
+    border-radius: 6px;
+    background: #fff;
+    color: #1d4b9b;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.btn-girar:hover {
+    background: #e8eefb;
+}
+
+.ayuda {
+    color: #666;
+    font-size: 12px;
+}

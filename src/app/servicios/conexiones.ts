@@ -108,9 +108,10 @@ export class DatabaseService {
             );
     }
     // ---------- PDF ----------
-    subirPdf(origen: Origen, id: string, archivo: File): Observable<any> {
+    subirPdf(origen: Origen, id: string, archivo: File, rotacion = 0): Observable<any> {
         const datos = new FormData();
         datos.append('archivo', archivo);
+        datos.append('rotacion', String(rotacion));
         return this.http
             .post(`${this.baseUrl}programas_${origen}/${id}/pdf`, datos)
             .pipe(

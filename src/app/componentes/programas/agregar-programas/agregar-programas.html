@@ -217,6 +217,17 @@
             <span class="nombre-archivo">Ya tiene un PDF guardado (sube otro para reemplazarlo)</span>
             }
             @if (errorPdf()) { <small class="error">{{ errorPdf() }}</small> }
+
+            <div class="vista-pdf" [class.sin-vista]="!archivoPdf">
+              <canvas #vistaPrevia></canvas>
+              @if (cargandoVista()) { <small class="ayuda">Cargando vista previa…</small> }
+              <div class="vista-botones">
+                <button type="button" class="btn-girar" title="Girar a la izquierda" (click)="girar(-90)">↺</button>
+                <button type="button" class="btn-girar" title="Girar a la derecha" (click)="girar(90)">↻</button>
+                <small class="ayuda">Giro: {{ rotacion() }}°</small>
+              </div>
+              <small class="ayuda">El cuadro punteado muestra dónde se pondrá el QR.</small>
+            </div>
           </div>
         </div>
 
@@ -225,6 +236,7 @@
           <button class="btn-guardar" type="submit" [disabled]="guardando()">
             {{ guardando() ? 'Guardando...' : (idEdicion ? 'Actualizar' : 'Guardar') }}
           </button>
+          <button class="btn-cancelar" type="button" (click)="cancelar()">Cancelar</button>
         </div>
 
       </div>

@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, PLATFORM_ID, inject, signal, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import {
   AbstractControl, AsyncValidatorFn, FormBuilder, ReactiveFormsModule,
   ValidationErrors, ValidatorFn, Validators
@@ -16,6 +18,10 @@ type ResultadoGuardado = { id: string; pdfFallo: boolean; mensaje?: string };
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (igual que en el back)
 
+// Tamaño y margen del QR en puntos (deben coincidir con PdfSello.kt del back)
+const QR_LADO = 58;
+const QR_MARGEN = 10;
+
 @Component({
   selector: 'app-agregar-programas',
   standalone: true,
@@ -23,11 +29,12 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB (igual que en el back)
   templateUrl: './agregar-programas.html',
   styleUrl: './agregar-programas.css'
 })
-export class AgregarProgramas implements OnInit {
+export class AgregarProgramas implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private db = inject(DatabaseService);
+  private plataforma = inject(PLATFORM_ID);
 
   origen: Origen = 'internas';
   instancias: any[] = [];
@@ -36,6 +43,14 @@ export class AgregarProgramas implements OnInit {
   errorServidor = signal('');
   archivoPdf: File | null = null;
   errorPdf = signal('');
+
+  // ---- Vista previa y giro del PDF ----
+  vistaPrevia = viewChild<ElementRef<HTMLCanvasElement>>('vistaPrevia');
+  rotacion = signal(0); // 0, 90, 180 o 270 (se aplica a todas las páginas al subir)
+  cargandoVista = signal(false);
+  private pdfDoc: PDFDocumentProxy | null = null;
+  private tareaRender: RenderTask | null = null;
+  private turnoVista = 0;
 
   // Modo edición: si la ruta trae :id, se edita en lugar de crear
   idEdicion: string | null = null;
@@ -243,6 +258,92 @@ export class AgregarProgramas implements OnInit {
       return;
     }
     this.archivoPdf = archivo;
+    this.rotacion.set(0);
+    if (archivo) this.cargarVista(archivo);
+    else this.limpiarVista();
+  }
+
+  girar(grados: 90 | -90) {
+    this.rotacion.set((((this.rotacion() + grados) % 360) + 360) % 360);
+    this.dibujarVista();
+  }
+
+  private limpiarVista() {
+    this.turnoVista++;
+    this.tareaRender?.cancel();
+    this.pdfDoc?.loadingTask.destroy();
+    this.pdfDoc = null;
+  }
+
+  private async cargarVista(archivo: File) {
+    if (!isPlatformBrowser(this.plataforma)) return;
+    this.limpiarVista();
+    this.cargandoVista.set(true);
+    try {
+      // La librería se descarga solo cuando se elige un PDF
+      const pdfjs = await import('pdfjs-dist');
+      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      const datos = new Uint8Array(await archivo.arrayBuffer());
+      this.pdfDoc = await pdfjs.getDocument({ data: datos }).promise;
+      await this.dibujarVista();
+    } catch {
+      this.pdfDoc = null;
+      this.errorPdf.set('No se pudo mostrar la vista previa, pero el archivo se puede subir igual');
+    } finally {
+      this.cargandoVista.set(false);
+    }
+  }
+
+  private async dibujarVista() {
+    const canvas = this.vistaPrevia()?.nativeElement;
+    const doc = this.pdfDoc;
+    if (!canvas || !doc) return;
+
+    const turno = ++this.turnoVista;
+    this.tareaRender?.cancel();
+
+    const pagina = await doc.getPage(1);
+    if (turno !== this.turnoVista) return;
+
+    const grados = (pagina.rotate + this.rotacion()) % 360;
+    const medida = pagina.getViewport({ scale: 1, rotation: grados });
+
+    // La miniatura cabe en un recuadro de 200 x 260 px
+    const escala = Math.min(200 / medida.width, 260 / medida.height);
+    const dpr = window.devicePixelRatio || 1;
+    const viewport = pagina.getViewport({ scale: escala * dpr, rotation: grados });
+
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    canvas.style.width = `${viewport.width / dpr}px`;
+    canvas.style.height = `${viewport.height / dpr}px`;
+
+    const tarea = pagina.render({ canvas, viewport });
+    this.tareaRender = tarea;
+    try {
+      await tarea.promise;
+    } catch {
+      return; // se canceló porque hubo otro giro
+    }
+    if (turno !== this.turnoVista) return;
+
+    // Marca dónde quedará el QR (esquina superior izquierda de lo que se ve)
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const k = escala * dpr;
+      ctx.save();
+      ctx.fillStyle = 'rgba(29, 75, 155, 0.15)';
+      ctx.strokeStyle = '#1d4b9b';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.setLineDash([5 * dpr, 3 * dpr]);
+      ctx.fillRect(QR_MARGEN * k, QR_MARGEN * k, QR_LADO * k, QR_LADO * k);
+      ctx.strokeRect(QR_MARGEN * k, QR_MARGEN * k, QR_LADO * k, QR_LADO * k);
+      ctx.restore();
+    }
+  }
+
+  ngOnDestroy() {
+    this.limpiarVista();
   }
 
   // "2026-09-04" -> "04/09/2026"
@@ -307,7 +408,7 @@ export class AgregarProgramas implements OnInit {
         const id = this.idEdicion ?? this.idDe(resp);
         if (!this.archivoPdf) return of({ id, pdfFallo: false });
 
-        return this.db.subirPdf(this.origen, id, this.archivoPdf).pipe(
+        return this.db.subirPdf(this.origen, id, this.archivoPdf, this.rotacion()).pipe(
           map((): ResultadoGuardado => ({ id, pdfFallo: false })),
           catchError((err) => of<ResultadoGuardado>({
             id,
