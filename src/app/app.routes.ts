@@ -12,13 +12,13 @@ import { Verificar } from './componentes/verificar/verificar';
 
 
 export const routes: Routes = [
+    { path: '', redirectTo: 'login', pathMatch: 'full' },
     { path: 'login', component: Login },
-    // Ruta por defecto: catálogo público
     {
         path: '',
         component: PublicLayout,
         children: [
-            { path: '', component: Catalogo },
+            { path: 'catalogo', component: Catalogo, canActivate: [authGuard] },
             { path: 'verificar/:codigo', component: Verificar },
         ]
     },
@@ -36,5 +36,5 @@ export const routes: Routes = [
             { path: 'editar-instancias/:origen/:id', component: AgregarInstancias },
         ],
     },
-    { path: '**', redirectTo: '' },
+    { path: '**', redirectTo: 'login' },
 ];
