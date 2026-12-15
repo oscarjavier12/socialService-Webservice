@@ -145,10 +145,15 @@ export class Programas implements OnInit {
         this.pdfModal.update((m) => (m ? { ...m, url } : m));
         void this.renderizarPdf(blob, turno);
       },
-      error: () => {
+      error: (err) => {
         if (turno !== this.pdfTurno) return;
+        const mensaje = err?.status === 401
+          ? 'El servidor rechazó la autorización para descargar este PDF (401).'
+          : err?.status === 404
+            ? 'No se encontró el archivo PDF en el servidor (404).'
+            : 'No se pudo cargar el PDF.';
         this.pdfModal.update((m) =>
-          m ? { ...m, cargando: false, error: 'No se pudo cargar el PDF.' } : m
+          m ? { ...m, cargando: false, error: mensaje } : m
         );
       }
     });

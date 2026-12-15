@@ -15,7 +15,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     return next(conToken).pipe(
         catchError((err) => {
-            if (esBrowser && err.status === 401 && !req.url.includes('/auth/login')) {
+            const esPdf = req.url.endsWith('/pdf');
+            if (esBrowser && err.status === 401 && !req.url.includes('/auth/login') && !(esPdf && auth.estaLogueado())) {
                 auth.logout();
                 router.navigate(['/login']);
             }
