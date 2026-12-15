@@ -29,8 +29,7 @@ export class Login implements OnInit {
   ngOnInit(): void {
     // Si ya hay sesión válida en el navegador, no tiene sentido ver el login
     if (this.esBrowser && this.auth.estaLogueado()) {
-      const destino = this.route.snapshot.queryParamMap.get('returnUrl') || '/programas';
-      this.router.navigateByUrl(destino);
+      this.redirigirTrasLogin();
     }
   }
 
@@ -45,8 +44,7 @@ export class Login implements OnInit {
     const { correo, password } = this.form.getRawValue();
     this.auth.login(correo.trim(), password).subscribe({
       next: () => {
-        const destino = this.route.snapshot.queryParamMap.get('returnUrl') || '/programas';
-        this.router.navigateByUrl(destino);
+        this.redirigirTrasLogin();
       },
       error: (err) => {
         this.cargando.set(false);
@@ -55,5 +53,10 @@ export class Login implements OnInit {
         );
       },
     });
+  }
+
+  private redirigirTrasLogin(): void {
+    const destino = this.route.snapshot.queryParamMap.get('returnUrl') || this.auth.rutaPorRol();
+    this.router.navigateByUrl(destino);
   }
 }
