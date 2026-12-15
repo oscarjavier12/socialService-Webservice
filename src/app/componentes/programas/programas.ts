@@ -1,10 +1,21 @@
-import { Component, DestroyRef, OnInit, PLATFORM_ID, signal, computed, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, PLATFORM_ID, signal, computed, inject, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, fromEvent, interval } from 'rxjs';
+import { Subscription, filter, fromEvent, interval } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
+import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { DatabaseService } from '../../servicios/conexiones';
 import { TextoFormato } from '../../utils/texto-formato';
+import { cargarPdfJs } from '../../utils/pdf-visor';
+
+interface PdfModalEstado {
+  titulo: string;
+  archivo: string;
+  cargando: boolean;
+  error: string;
+  paginas: number;
+  url: string | null;
+}
 
 @Component({
   standalone: true,
@@ -19,12 +30,19 @@ export class Programas implements OnInit {
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private esBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private pdfContenedor = viewChild<ElementRef<HTMLDivElement>>('pdfContenedor');
 
   programasInternos = signal<any[]>([]);
   programasExternos = signal<any[]>([]);
   tipoActual = signal<string>('Interno');
   programaAEliminar = signal<any | null>(null);
   eliminando = signal(false);
+  pdfModal = signal<PdfModalEstado | null>(null);
+
+  private pdfSub: Subscription | null = null;
+  private pdfDoc: PDFDocumentProxy | null = null;
+  private pdfTareas: RenderTask[] = [];
+  private pdfTurno = 0;
 
   programasActuales = computed(() =>
     this.tipoActual() === 'Externo' ? this.programasExternos() : this.programasInternos()
@@ -34,11 +52,16 @@ export class Programas implements OnInit {
   );
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
-      this.programaAEliminar.set(null); // cierra el modal al cambiar de tipo
-      this.obtenerDatos();
-    });
+    this.destroyRef.onDestroy(() => this.limpiarPdf());
+
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
+        this.programaAEliminar.set(null); // cierra el modal al cambiar de tipo
+        this.cerrarPdf();
+        this.obtenerDatos();
+      });
 
     // Precarga: cuando abras "Agregar nuevo", las instancias ya estarán en caché
     this.dbService.getInstancias('internas').subscribe({ error: () => { } });
@@ -79,10 +102,15 @@ export class Programas implements OnInit {
     interval(20000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        if (!document.hidden && !this.eliminando()) this.obtenerDatos(true);
+        if (!document.hidden && !this.eliminando() && !this.programaAEliminar() && !this.pdfModal()) {
+          this.obtenerDatos(true);
+        }
       });
     fromEvent(document, 'visibilitychange')
-      .pipe(filter(() => !document.hidden), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        filter(() => !document.hidden && !this.pdfModal()),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(() => this.obtenerDatos(true));
   }
 
@@ -95,21 +123,126 @@ export class Programas implements OnInit {
   }
 
   verPdf(programa: any): void {
-    if (!programa.tiene_pdf) return;
+    if (!programa.tiene_pdf || !this.esBrowser) return;
 
-    // Se abre la pestaña de inmediato para que el navegador no la bloquee como popup
-    const ventana = window.open('', '_blank');
-    this.dbService.descargarPdf(this.origen, this.idDe(programa)).subscribe({
+    this.limpiarPdf();
+    const turno = this.pdfTurno;
+    const clave = (programa.clave ?? 'programa').toString().trim() || 'programa';
+
+    this.pdfModal.set({
+      titulo: `PDF — ${clave}`,
+      archivo: `${clave}.pdf`,
+      cargando: true,
+      error: '',
+      paginas: 0,
+      url: null,
+    });
+
+    this.pdfSub = this.dbService.descargarPdf(this.origen, this.idDe(programa)).subscribe({
       next: (blob) => {
+        if (turno !== this.pdfTurno) return;
         const url = URL.createObjectURL(blob);
-        if (ventana) ventana.location.href = url;
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        this.pdfModal.update((m) => (m ? { ...m, url } : m));
+        void this.renderizarPdf(blob, turno);
       },
       error: () => {
-        ventana?.close();
-        alert('No se pudo abrir el PDF');
+        if (turno !== this.pdfTurno) return;
+        this.pdfModal.update((m) =>
+          m ? { ...m, cargando: false, error: 'No se pudo cargar el PDF.' } : m
+        );
       }
     });
+  }
+
+  cerrarPdf(): void {
+    this.limpiarPdf();
+    this.pdfModal.set(null);
+  }
+
+  descargarPdfModal(): void {
+    const modal = this.pdfModal();
+    if (!modal?.url || !this.esBrowser) return;
+    const enlace = document.createElement('a');
+    enlace.href = modal.url;
+    enlace.download = modal.archivo;
+    enlace.click();
+  }
+
+  @HostListener('document:keydown.escape')
+  alPresionarEscape(): void {
+    if (this.pdfModal()) this.cerrarPdf();
+    else if (this.programaAEliminar() && !this.eliminando()) this.cancelarEliminar();
+  }
+
+  private limpiarPdf(): void {
+    this.pdfTurno++;
+    this.pdfSub?.unsubscribe();
+    this.pdfSub = null;
+    for (const tarea of this.pdfTareas) tarea.cancel();
+    this.pdfTareas = [];
+    this.pdfDoc?.loadingTask.destroy();
+    this.pdfDoc = null;
+    const url = this.pdfModal()?.url;
+    if (url) URL.revokeObjectURL(url);
+    const cont = this.pdfContenedor()?.nativeElement;
+    if (cont) cont.replaceChildren();
+  }
+
+  private async renderizarPdf(blob: Blob, turno: number): Promise<void> {
+    try {
+      const pdfjs = await cargarPdfJs();
+      const datos = new Uint8Array(await blob.arrayBuffer());
+      const doc = await pdfjs.getDocument({ data: datos }).promise;
+      if (turno !== this.pdfTurno) {
+        await doc.loadingTask.destroy();
+        return;
+      }
+      this.pdfDoc = doc;
+
+      const cont = this.pdfContenedor()?.nativeElement;
+      if (!cont) return;
+      cont.replaceChildren();
+
+      this.pdfModal.update((m) => (m ? { ...m, paginas: doc.numPages } : m));
+
+      const anchoContenedor = Math.max(300, Math.min(cont.clientWidth - 24, 820));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let num = 1; num <= doc.numPages; num++) {
+        if (turno !== this.pdfTurno) return;
+        const pagina = await doc.getPage(num);
+        if (turno !== this.pdfTurno) return;
+
+        const base = pagina.getViewport({ scale: 1 });
+        const escala = anchoContenedor / base.width;
+        const viewport = pagina.getViewport({ scale: escala * dpr });
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'pdf-pagina';
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${viewport.width / dpr}px`;
+        canvas.style.height = `${viewport.height / dpr}px`;
+        canvas.style.display = 'block';
+        canvas.style.maxWidth = '100%';
+        canvas.style.background = '#fff';
+        canvas.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.2)';
+        cont.appendChild(canvas);
+
+        const tarea = pagina.render({ canvas, viewport });
+        this.pdfTareas.push(tarea);
+        await tarea.promise;
+      }
+
+      if (turno === this.pdfTurno) {
+        this.pdfModal.update((m) => (m ? { ...m, cargando: false } : m));
+      }
+    } catch {
+      if (turno !== this.pdfTurno) return;
+      this.pdfModal.update((m) =>
+        m ? { ...m, cargando: false, error: 'No se pudo mostrar la vista previa del PDF.' } : m
+      );
+    }
   }
 
   // --- Eliminar con modal ---
@@ -143,7 +276,7 @@ export class Programas implements OnInit {
   private parseFecha(texto: string | null | undefined): Date | null {
     if (!texto) return null;
     const [d, m, a] = texto.split('/').map(Number);
-    if (!d || !m || !a) return null;
+    if (!d || !m || !a || m < 1 || m > 12) return null;
     return new Date(a, m - 1, d);
   }
 

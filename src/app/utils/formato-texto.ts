@@ -21,9 +21,9 @@ export function parsear(texto: string | null | undefined): Segmento[] {
   const res: Segmento[] = [];
   if (!texto) return res;
 
-  let b = false, i = false, u = false;
+  let b = 0, i = 0, u = 0;
   const empujar = (t: string) => {
-    if (t) res.push({ texto: decodificar(t), b, i, u, salto: false });
+    if (t) res.push({ texto: decodificar(t), b: b > 0, i: i > 0, u: u > 0, salto: false });
   };
 
   const re = /<(\/?)([biu])>|\r?\n/gi;
@@ -32,13 +32,13 @@ export function parsear(texto: string | null | undefined): Segmento[] {
   while ((m = re.exec(texto))) {
     empujar(texto.slice(ultimo, m.index));
     if (m[2]) {
-      const abre = m[1] === '';
+      const delta = m[1] === '' ? 1 : -1;
       const tag = m[2].toLowerCase();
-      if (tag === 'b') b = abre;
-      else if (tag === 'i') i = abre;
-      else u = abre;
+      if (tag === 'b') b = Math.max(0, b + delta);
+      else if (tag === 'i') i = Math.max(0, i + delta);
+      else u = Math.max(0, u + delta);
     } else {
-      res.push({ texto: '', b, i, u, salto: true });
+      res.push({ texto: '', b: b > 0, i: i > 0, u: u > 0, salto: true });
     }
     ultimo = re.lastIndex;
   }

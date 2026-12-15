@@ -124,6 +124,6 @@ export class DatabaseService {
         return this.http.get(`${this.baseUrl}programas_${origen}/${id}/pdf`, { responseType: 'blob' });
     }
     verificarCodigo(codigo: string): Observable<any> {
-        return this.http.get(`${this.baseUrl}verificar/${codigo}`);
+        return this.http.get(`${this.baseUrl}verificar/${encodeURIComponent(codigo)}`);
     }
 }

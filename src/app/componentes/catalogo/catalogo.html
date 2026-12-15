@@ -19,8 +19,8 @@
             <label for="instancia">Elige la instancia:</label>
             <select id="instancia" class="campo" [value]="instancia?.nombre ?? ''"
                 (change)="seleccionarInstancia($any($event.target).value)">
-                @for (i of instanciasFiltradas; track i._id ?? i.id) {
-                <option [value]="i.nombre">{{ i.nombre || i.id }}</option>
+                @for (i of instanciasFiltradas; track i._id ?? i.id ?? $index) {
+                <option [value]="i.nombre" [selected]="(i.nombre ?? '') === (instancia?.nombre ?? '')">{{ i.nombre || i.id }}</option>
                 }
             </select>
         </div>
@@ -65,7 +65,7 @@
                 <select id="actividad" class="campo campo-actividad" [value]="actividadSeleccionada"
                     (change)="seleccionarActividad($any($event.target).value)">
                     @for (t of tiposDisponibles; track t) {
-                    <option [value]="t">{{ t }}</option>
+                    <option [value]="t" [selected]="t === actividadSeleccionada">{{ t }}</option>
                     }
                 </select>
             </div>

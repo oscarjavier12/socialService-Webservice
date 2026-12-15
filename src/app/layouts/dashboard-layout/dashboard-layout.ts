@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../servicios/auth';
@@ -15,6 +16,7 @@ export class DashboardLayout implements OnInit {
   tipoSeleccionado = signal<string>('Interno');
   mostrarFiltros = signal<boolean>(true);
   private auth = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
   salir(): void {
     this.auth.logout();
     this.router.navigate(['/login']);
@@ -24,7 +26,10 @@ export class DashboardLayout implements OnInit {
   ngOnInit(): void {
     this.sincronizar();
     this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd))
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(() => this.sincronizar());
   }
 

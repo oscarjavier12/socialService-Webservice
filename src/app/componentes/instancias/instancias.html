@@ -17,7 +17,7 @@
                 </tr>
             </thead>
             <tbody>
-                @for (i of instanciasActuales(); track $index) {
+                @for (i of instanciasActuales(); track idDe(i) ?? $index) {
                 <tr [class.fila-eliminar]="instanciaAEliminar() === i">
                     <td>{{ i.rfc }}</td>
                     <td>{{ i.nombre }}</td>

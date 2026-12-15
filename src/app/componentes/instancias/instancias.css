@@ -6,28 +6,28 @@
   background: #fff;
   border-radius: 28px;
   border: 1px solid #ececec;
-  padding: 20px 80px 40px;
+  padding: 14px 50px 30px;
 }
 
 .titulo {
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 30px;
+  font-size: 22px;
   color: #0b2d6b;
   text-align: center;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .btn-agregar {
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 18px;
+  font-size: 14px;
   color: #3fa34d;
   background: #fff;
-  border: 3px solid #3fa34d;
+  border: 2px solid #3fa34d;
   border-radius: 8px;
-  padding: 8px 14px;
-  margin-bottom: 14px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
@@ -52,20 +52,20 @@
   border: 2px solid #000;
   text-align: center;
   vertical-align: middle;
-  padding: 10px 14px;
+  padding: 10px 12px;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   color: #111;
 }
 
 .tabla th {
   background: #cfe2f3;
   font-weight: 700;
-  height: 46px;
+  height: 44px;
 }
 
 .tabla td {
-  height: 50px;
+  height: 48px;
 }
 
 .acciones {
@@ -97,44 +97,6 @@
   .contenedor {
     padding: 16px;
   }
-}
-
-
-.contenedor {
-  padding: 14px 50px 30px;
-}
-
-.titulo {
-  font-size: 22px;
-  margin: 0 0 8px;
-}
-
-.btn-agregar {
-  font-size: 14px;
-  border-width: 2px;
-  padding: 6px 12px;
-  margin-bottom: 10px;
-}
-
-.tabla th,
-.tabla td {
-  border: 2px solid #000;
-  text-align: center;
-  vertical-align: middle;
-  padding: 10px 12px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  color: #111;
-}
-
-.tabla th {
-  background: #cfe2f3;
-  font-weight: 700;
-  height: 44px;
-}
-
-.tabla td {
-  height: 48px;
 }
 
 
@@ -218,4 +180,10 @@
 .btn-no:hover {
   background: #d62828;
   color: #fff;
+}
+
+.btn-si:disabled,
+.btn-no:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

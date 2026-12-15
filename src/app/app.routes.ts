@@ -28,7 +28,6 @@ export const routes: Routes = [
         component: DashboardLayout,
         canActivate: [authGuard], 
         children: [
-            { path: '', redirectTo: 'programas', pathMatch: 'full' },
             { path: 'programas', component: Programas },
             { path: 'instancias', component: Instancias },
             { path: 'agregar-programas/:origen', component: AgregarProgramas },
@@ -37,4 +36,5 @@ export const routes: Routes = [
             { path: 'editar-instancias/:origen/:id', component: AgregarInstancias },
         ],
     },
+    { path: '**', redirectTo: '' },
 ];

@@ -35,6 +35,7 @@ export class AgregarInstancias implements OnInit {
   ngOnInit(): void {
     const param = this.route.snapshot.paramMap.get('origen');
     if (param !== 'internas' && param !== 'externas') {
+      this.form = this.crearForm();
       this.router.navigate(['/']);
       return;
     }

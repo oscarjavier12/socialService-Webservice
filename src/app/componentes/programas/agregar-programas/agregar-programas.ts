@@ -1,5 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, PLATFORM_ID, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, PLATFORM_ID, inject, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import {
   AbstractControl, AsyncValidatorFn, FormBuilder, ReactiveFormsModule,
@@ -10,6 +11,7 @@ import { Observable, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { DatabaseService } from '../../../servicios/conexiones';
 import { TextoEnriquecido } from '../../../utils/texto-enriquecido';
+import { cargarPdfJs } from '../../../utils/pdf-visor';
 
 type Origen = 'internas' | 'externas';
 type CampoFechaBD = 'fecha_solicitud' | 'fecha_inicio' | 'fecha_termino';
@@ -35,6 +37,7 @@ export class AgregarProgramas implements OnInit, OnDestroy {
   private router = inject(Router);
   private db = inject(DatabaseService);
   private plataforma = inject(PLATFORM_ID);
+  private destroyRef = inject(DestroyRef);
 
   origen: Origen = 'internas';
   instancias: any[] = [];
@@ -89,12 +92,16 @@ export class AgregarProgramas implements OnInit, OnDestroy {
   ngOnInit() {
     const param = this.route.snapshot.paramMap.get('origen');
     if (param !== 'internas' && param !== 'externas') {
+      this.form = this.crearForm();
       this.router.navigate(['/']);
       return;
     }
     this.origen = param;
     this.idEdicion = this.route.snapshot.paramMap.get('id');
     this.form = this.crearForm();
+    this.form.controls.fechaInicio.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.fechaTermino.updateValueAndValidity({ emitEvent: false }));
     this.cargarInstancias();
     if (this.idEdicion) this.cargarPrograma(this.idEdicion);
   }
@@ -134,7 +141,7 @@ export class AgregarProgramas implements OnInit, OnDestroy {
       beneficiariosIndirectos: [0, [Validators.required, Validators.min(0)]],
       fechaSolicitud: ['', [Validators.required, this.noPasada('fecha_solicitud')]],
       fechaInicio: ['', [Validators.required, this.noPasada('fecha_inicio')]],
-      fechaTermino: ['', [this.noPasada('fecha_termino')]],
+      fechaTermino: ['', [this.noPasada('fecha_termino'), this.terminoValido()]],
     });
   }
 
@@ -223,9 +230,23 @@ export class AgregarProgramas implements OnInit, OnDestroy {
     };
   }
 
+  private terminoValido(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const valor = control.value as string;
+      const inicio = this.form?.controls.fechaInicio.value;
+      if (!valor || !inicio || valor >= inicio) return null;
+      return { terminoAntesInicio: true };
+    };
+  }
+
   fechaPasada(campo: CampoFecha): boolean {
     const c = this.form.controls[campo];
     return !!c.errors?.['fechaPasada'] && c.touched;
+  }
+
+  terminoAntesInicio(): boolean {
+    const c = this.form.controls.fechaTermino;
+    return !!c.errors?.['terminoAntesInicio'] && c.touched;
   }
 
   toggleCarrera(carrera: string, marcado: boolean) {
@@ -265,7 +286,7 @@ export class AgregarProgramas implements OnInit, OnDestroy {
 
   girar(grados: 90 | -90) {
     this.rotacion.set((((this.rotacion() + grados) % 360) + 360) % 360);
-    this.dibujarVista();
+    this.dibujarVista().catch(() => {});
   }
 
   private limpiarVista() {
@@ -281,8 +302,7 @@ export class AgregarProgramas implements OnInit, OnDestroy {
     this.cargandoVista.set(true);
     try {
       // La librería se descarga solo cuando se elige un PDF
-      const pdfjs = await import('pdfjs-dist');
-      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+      const pdfjs = await cargarPdfJs();
       const datos = new Uint8Array(await archivo.arrayBuffer());
       this.pdfDoc = await pdfjs.getDocument({ data: datos }).promise;
       await this.dibujarVista();
@@ -385,7 +405,7 @@ export class AgregarProgramas implements OnInit, OnDestroy {
       beneficiarios_indirectos: Number(f.beneficiariosIndirectos),
       fecha_solicitud: this.formatoFecha(f.fechaSolicitud),
       fecha_inicio: this.formatoFecha(f.fechaInicio),
-      fecha_termino: this.formatoFecha(f.fechaTermino),
+      fecha_termino: f.fechaTermino ? this.formatoFecha(f.fechaTermino) : null,
     };
   }
 

@@ -236,3 +236,105 @@
         padding: 12px;
     }
 }
+
+/* ---------- MODAL VISOR PDF ---------- */
+.modal.modal-pdf {
+    width: min(94vw, 900px);
+    height: 88vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: left;
+}
+
+.modal-pdf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+}
+
+.modal-pdf-titulo {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0b2d6b;
+}
+
+.modal-pdf-acciones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-descargar {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: #1d4b9b;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+.btn-descargar:hover {
+    background: #163a7a;
+}
+
+.btn-cerrar-pdf {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #374151;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-cerrar-pdf:hover {
+    background: #f3f4f6;
+}
+
+.modal-pdf-cuerpo {
+    flex: 1;
+    overflow: auto;
+    padding: 16px;
+    background: #e5e7eb;
+}
+
+.pdf-estado,
+.pdf-error {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    margin: 16px 0;
+}
+
+.pdf-error {
+    color: #b91c1c;
+}
+
+.pdf-paginas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.modal-pdf-pie {
+    padding: 8px 20px;
+    border-top: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    color: #4b5563;
+    text-align: right;
+}

@@ -15,7 +15,6 @@
 
             <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
                 <label for="correo">CORREO</label>
-                <label for="correo">USUARIO</label>
                 <input id="correo" type="email" formControlName="correo" autocomplete="username"
                     placeholder="correo@institucional.mx"
                     [class.invalido]="form.controls.correo.invalid && form.controls.correo.touched" />

@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../servicios/auth';
@@ -10,11 +11,12 @@ import { AuthService } from '../../servicios/auth';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login {
+export class Login implements OnInit {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private esBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   cargando = signal(false);
   error = signal('');
@@ -24,9 +26,12 @@ export class Login {
     password: ['', Validators.required],
   });
 
-  constructor() {
-    // Si ya hay sesión válida, no tiene sentido ver el login
-    if (this.auth.estaLogueado()) this.router.navigate(['/programas']);
+  ngOnInit(): void {
+    // Si ya hay sesión válida en el navegador, no tiene sentido ver el login
+    if (this.esBrowser && this.auth.estaLogueado()) {
+      const destino = this.route.snapshot.queryParamMap.get('returnUrl') || '/programas';
+      this.router.navigateByUrl(destino);
+    }
   }
 
   entrar(): void {

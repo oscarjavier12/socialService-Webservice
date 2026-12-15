@@ -2,6 +2,14 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   {
+    path: 'programas',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'instancias',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'agregar-programas/:origen',
     renderMode: RenderMode.Client,
   },

@@ -177,7 +177,7 @@ export class TextoEnriquecido implements ControlValueAccessor, AfterViewInit {
   @HostListener('window:scroll')
   @HostListener('window:resize')
   actualizarBarra() {
-    if (!this.esBrowser) return;
+    if (!this.esBrowser || this.deshabilitado()) return;
     const ed = this.editorRef()?.nativeElement;
     const sel = document.getSelection();
 

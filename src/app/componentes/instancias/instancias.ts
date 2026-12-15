@@ -40,11 +40,13 @@ export class Instancias implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
-      this.instanciaAEliminar.set(null);
-      this.obtenerDatos();
-    });
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        this.tipoActual.set(params['tipo'] === 'Externo' ? 'Externo' : 'Interno');
+        this.instanciaAEliminar.set(null);
+        this.obtenerDatos();
+      });
 
     this.iniciarRefrescoAutomatico();
   }
@@ -101,12 +103,20 @@ export class Instancias implements OnInit {
 
   confirmarEliminar(): void {
     const instancia = this.instanciaAEliminar();
-    if (!instancia) return;
+    if (!instancia || this.eliminando()) return;
 
-    const origen = this.tipoActual() === 'Externo' ? 'externas' : 'internas';
-    this.dbService.eliminarInstancia(origen, instancia._id).subscribe({
-      next: () => { this.instanciaAEliminar.set(null); this.obtenerDatos(); },
-      error: (err) => { console.error('Error al eliminar:', err); this.instanciaAEliminar.set(null); },
+    this.eliminando.set(true);
+    this.dbService.eliminarInstancia(this.origen, this.idDe(instancia)).subscribe({
+      next: () => {
+        this.eliminando.set(false);
+        this.instanciaAEliminar.set(null);
+        this.obtenerDatos();
+      },
+      error: (err) => {
+        console.error('Error al eliminar:', err);
+        this.eliminando.set(false);
+        this.instanciaAEliminar.set(null);
+      },
     });
   }
 

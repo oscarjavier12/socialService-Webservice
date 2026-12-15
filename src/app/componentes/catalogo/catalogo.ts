@@ -137,7 +137,7 @@ export class Catalogo implements OnInit {
   private parseFecha(f?: string | null): Date | null {
     if (!f) return null;
     const [d, m, y] = f.split('/').map(Number);
-    if (!d || !m || !y) return null;
+    if (!d || !m || !y || m < 1 || m > 12) return null;
     return new Date(y, m - 1, d, 23, 59, 59);
   }
 
@@ -147,13 +147,12 @@ export class Catalogo implements OnInit {
     return !fin || fin >= new Date();
   }
 
- 
-
-// "15/09/2026" -> "15 de septiembre del 2026"
-fechaLarga(f?: string | null): string {
-  if (!f) return '—';
-  const [d, m, y] = f.split('/').map(Number);
-  if (!d || !m || !y) return f;
-  return `${d} de ${this.meses[m - 1]} del ${y}`;
-}
+  // "15/09/2026" -> "15 de septiembre del 2026"
+  fechaLarga(f?: string | null): string {
+    if (!f) return '—';
+    const [d, m, y] = f.split('/').map(Number);
+    const mes = m >= 1 && m <= 12 ? this.meses[m - 1] : undefined;
+    if (!d || !y || !mes) return f;
+    return `${d} de ${mes} del ${y}`;
+  }
 }

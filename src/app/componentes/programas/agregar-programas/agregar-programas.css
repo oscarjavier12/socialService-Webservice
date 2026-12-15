@@ -114,8 +114,14 @@ small {
 /* PDF */
 .pdf {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px 12px;
+}
+
+.pdf .error,
+.pdf .vista-pdf {
+    flex-basis: 100%;
 }
 
 .oculto {

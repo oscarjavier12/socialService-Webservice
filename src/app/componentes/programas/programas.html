@@ -59,7 +59,7 @@
                     <td>{{ p.clave }}</td>
                     <td>{{ tipoActual() }}</td>
                     <td>{{ p.instancia }}</td>
-                    <td>{{ p.nombre }}</td>
+                    <td><app-texto-formato [texto]="p.nombre" /></td>
                     <td>{{ p.area }}</td>
                     <td>{{ formatCarreras(p.carreras_requeridas) }}</td>
                     <td class="texto-largo"><app-texto-formato [texto]="p.objetivo" /></td>
@@ -139,3 +139,35 @@
         </div>
     </div>
     }
+
+    <!-- Modal de visor PDF -->
+    @if (pdfModal(); as modal) {
+    <div class="modal-fondo" (click)="cerrarPdf()">
+        <div class="modal modal-pdf" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <div class="modal-pdf-header">
+                <h2 class="modal-pdf-titulo">{{ modal.titulo }}</h2>
+                <div class="modal-pdf-acciones">
+                    @if (modal.url) {
+                    <button class="btn-descargar" type="button" (click)="descargarPdfModal()">Descargar</button>
+                    }
+                    <button class="btn-cerrar-pdf" type="button" title="Cerrar" (click)="cerrarPdf()">✕</button>
+                </div>
+            </div>
+
+            <div class="modal-pdf-cuerpo">
+                @if (modal.cargando) {
+                <p class="pdf-estado">Cargando PDF…</p>
+                }
+                @if (modal.error) {
+                <p class="pdf-error">{{ modal.error }}</p>
+                }
+                <div #pdfContenedor class="pdf-paginas"></div>
+            </div>
+
+            @if (modal.paginas > 0) {
+            <div class="modal-pdf-pie">{{ modal.paginas }} {{ modal.paginas === 1 ? 'página' : 'páginas' }}</div>
+            }
+        </div>
+    </div>
+    }
+</div>

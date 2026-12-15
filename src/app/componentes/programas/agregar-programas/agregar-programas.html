@@ -203,7 +203,9 @@
               [class.invalido]="invalido('fechaTermino')" />
             @if (fechaPasada('fechaTermino')) {
             <small class="error">No puede ser una fecha anterior a hoy</small>
-            } @else if (invalido('fechaTermino')) { <small class="error">Campo obligatorio</small> }
+            } @else if (terminoAntesInicio()) {
+            <small class="error">No puede ser anterior a la fecha de inicio</small>
+            }
           </div>
         </div>
 

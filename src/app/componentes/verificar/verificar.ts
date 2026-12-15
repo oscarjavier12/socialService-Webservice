@@ -1,5 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { EMPTY } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { DatabaseService } from '../../servicios/conexiones';
 import { TextoFormato } from '../../utils/texto-formato';
 
@@ -24,20 +27,35 @@ interface Constancia {
 export class Verificar implements OnInit {
   private route = inject(ActivatedRoute);
   private db = inject(DatabaseService);
+  private destroyRef = inject(DestroyRef);
 
   estado = signal<'cargando' | 'ok' | 'noexiste' | 'error'>('cargando');
   datos = signal<Constancia | null>(null);
   coincide = signal<boolean | null>(null);
 
   ngOnInit() {
-    const codigo = this.route.snapshot.paramMap.get('codigo') ?? '';
-    this.db.verificarCodigo(codigo).subscribe({
-      next: (d: Constancia) => {
-        this.datos.set(d);
-        this.estado.set('ok');
-      },
-      error: (err) => this.estado.set(err?.status === 404 ? 'noexiste' : 'error')
-    });
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const codigo = (params.get('codigo') ?? '').trim();
+          this.datos.set(null);
+          this.coincide.set(null);
+          if (!codigo) {
+            this.estado.set('noexiste');
+            return EMPTY;
+          }
+          this.estado.set('cargando');
+          return this.db.verificarCodigo(codigo);
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (d: Constancia) => {
+          this.datos.set(d);
+          this.estado.set('ok');
+        },
+        error: (err) => this.estado.set(err?.status === 404 ? 'noexiste' : 'error')
+      });
   }
 
   formatear(iso: string | null): string {
@@ -53,12 +71,16 @@ export class Verificar implements OnInit {
   async comprobar(event: Event) {
     const archivo = (event.target as HTMLInputElement).files?.[0];
     this.coincide.set(null);
-    if (!archivo || !this.datos()) return;
+    if (!archivo || !this.datos() || !globalThis.crypto?.subtle) return;
 
-    const hash = await crypto.subtle.digest('SHA-256', await archivo.arrayBuffer());
-    const hex = Array.from(new Uint8Array(hash))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    this.coincide.set(hex === this.datos()!.sha256);
+    try {
+      const hash = await crypto.subtle.digest('SHA-256', await archivo.arrayBuffer());
+      const hex = Array.from(new Uint8Array(hash))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+      this.coincide.set(hex === this.datos()!.sha256.toLowerCase());
+    } catch {
+      this.coincide.set(null);
+    }
   }
 }

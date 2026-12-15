@@ -31,8 +31,12 @@ export class AuthService {
     const t = this.token;
     if (!t) return false;
     try {
-      const payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return payload.exp * 1000 > Date.now();
+      const parte = t.split('.')[1];
+      if (!parte) return false;
+      const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded));
+      return typeof payload.exp === 'number' && payload.exp * 1000 > Date.now();
     } catch {
       return false;
     }
