@@ -177,18 +177,16 @@
         <div class="fila">
           <label for="fSol">Fecha de solicitud</label>
           <div class="campo-wrap">
-            <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud" [min]="hoy"
+            <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud"
               [class.invalido]="invalido('fechaSolicitud')" />
-            @if (fechaPasada('fechaSolicitud')) {
-            <small class="error">No puede ser una fecha anterior a hoy</small>
-            } @else if (invalido('fechaSolicitud')) { <small class="error">Campo obligatorio</small> }
+            @if (invalido('fechaSolicitud')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
 
         <div class="fila">
           <label for="fIni">Fecha de inicio</label>
           <div class="campo-wrap">
-            <input id="fIni" class="campo" type="date" formControlName="fechaInicio" [min]="hoy"
+            <input id="fIni" class="campo" type="date" formControlName="fechaInicio" 
               [class.invalido]="invalido('fechaInicio')" />
             @if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
           </div>
