@@ -190,9 +190,7 @@
           <div class="campo-wrap">
             <input id="fIni" class="campo" type="date" formControlName="fechaInicio" [min]="hoy"
               [class.invalido]="invalido('fechaInicio')" />
-            @if (fechaPasada('fechaInicio')) {
-            <small class="error">No puede ser una fecha anterior a hoy</small>
-            } @else if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
+            @if (invalido('fechaInicio')) { <small class="error">Campo obligatorio</small> }
           </div>
         </div>
 
