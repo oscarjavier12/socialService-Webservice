@@ -22,6 +22,7 @@
                 <col style="width:120px"> <!-- Compensación -->
                 <col style="width:100px"> <!-- Benef dir -->
                 <col style="width:100px"> <!-- Benef ind -->
+                <col style="width:80px"> <!-- Cupos -->
                 <col style="width:120px"> <!-- F. solicitud -->
                 <col style="width:120px"> <!-- F. inicio -->
                 <col style="width:120px"> <!-- F. término -->
@@ -46,6 +47,7 @@
                     <th>Compensación</th>
                     <th>Benef. directos</th>
                     <th>Benef. indirectos</th>
+                    <th>Cupos</th>
                     <th>Fecha solicitud</th>
                     <th>Fecha inicio</th>
                     <th>Fecha término</th>
@@ -72,6 +74,7 @@
                     <td>{{ p.compensacion_economica }}</td>
                     <td>{{ p.beneficiarios_directos }}</td>
                     <td>{{ p.beneficiarios_indirectos }}</td>
+                    <td>{{ p.cupos ?? 1 }}</td>
                     <td>{{ p.fecha_solicitud }}</td>
                     <td>{{ p.fecha_inicio }}</td>
                     <td>{{ p.fecha_termino??"Indefinido" }}</td>
@@ -107,7 +110,7 @@
 
                 } @empty {
                 <tr>
-                    <td colspan="21" class="vacio">No hay programas para mostrar.</td>
+                    <td colspan="22" class="vacio">No hay programas para mostrar.</td>
                 </tr>
                 }
 

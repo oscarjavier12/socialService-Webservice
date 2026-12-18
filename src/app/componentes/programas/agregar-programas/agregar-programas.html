@@ -175,6 +175,15 @@
         </div>
 
         <div class="fila">
+          <label for="cupos">Cupos</label>
+          <div class="campo-wrap">
+            <input id="cupos" class="campo" type="number" min="1" step="1" formControlName="cupos"
+              [class.invalido]="invalido('cupos')" />
+            @if (invalido('cupos')) { <small class="error">Ingresa un número válido (mínimo 1)</small> }
+          </div>
+        </div>
+
+        <div class="fila">
           <label for="fSol">Fecha de solicitud</label>
           <div class="campo-wrap">
             <input id="fSol" class="campo" type="date" formControlName="fechaSolicitud"
